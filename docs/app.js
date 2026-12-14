@@ -23,7 +23,7 @@ function render() {
   const lesson = lessons.find(l=>l.id===id) || lessons[0];
   const exploring = id==='graph';
   document.body.classList.toggle('exploring',exploring);
-  $('.track').hidden = $('footer').hidden = exploring;
+  $('.track').hidden = $('.lesson-actions').hidden = exploring;
   $('#library').hidden = exploring;
   $('#explore').href = exploring ? '#'+(saved.last || lesson.id) : '#graph';
   $('#explore').textContent = exploring ? '← Back to lessons' : 'Knowledge graph';

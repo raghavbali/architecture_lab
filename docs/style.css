@@ -34,7 +34,7 @@ option{background:var(--paper);color:var(--ink)}
 body{margin:0}
 .wrap{width:min(1040px,92%);margin:auto}
 header{background:var(--paper);border-bottom:1px solid var(--line)}
-.bar,.track,footer,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar,.track,.lesson-actions,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bar{padding:16px 0}
 .bar strong{display:flex;gap:10px;align-items:center;font: bold 23px Georgia,serif;letter-spacing:-.7px}
 select,button{font:inherit;color:inherit;cursor:pointer}
@@ -52,11 +52,13 @@ h1,h2,h3{font-family:Georgia,serif;line-height:1.12;font-weight:500;letter-spaci
 h1{font-size:clamp(36px,5vw,62px);margin:14px 0}
 h2{font-size:30px}
 .intro{font-size:clamp(17px,2vw,20px);max-width:76ch;color:var(--muted);margin:0 0 26px}
-footer{border-top:1px solid var(--line);padding:22px 0 12px;margin-top:30px}
-footer label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+.lesson-actions{border-top:1px solid var(--line);padding:22px 0 12px;margin-top:30px}
+.lesson-actions label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);flex-shrink:0}
 #next{padding:12px 20px;background:var(--teal);color:var(--on-fill);border-radius:8px}
-aside{font-size:13px;margin-bottom:38px}
+aside{font-size:13px;margin-bottom:24px}
+footer{border-top:1px solid var(--line);padding:20px 0 28px;text-align:center;color:var(--muted);font-size:14px;line-height:1.9}
+footer a,footer span{white-space:nowrap}
 #storage:empty{display:none}
 @media(max-width:640px){
 .bar strong{font-size:19px;gap:6px}.bar svg{width:24px}.bar select{font-size:14px;padding:8px 4px;max-width:43%}

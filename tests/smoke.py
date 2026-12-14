@@ -25,6 +25,9 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
 
         def fits():
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+            assert page.locator('footer').is_visible()
+            assert page.get_attribute('footer a', 'href') == 'https://raghavbali.github.io/'
+            assert 'using ❤️ OpenAI-Astra6.3' in page.inner_text('footer')
             assert not errors, errors
 
         def check_themes():
