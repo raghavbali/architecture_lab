@@ -4,7 +4,7 @@
 .map svg{position:absolute;width:100%;height:100%;stroke:var(--wire)}
 .map line{vector-effect:non-scaling-stroke;stroke-width:2}
 .map .active{stroke:var(--teal);stroke-width:3}
-.map button{position:relative;border:2px solid var(--teal);background:var(--score);border-radius:10px;width:78%;max-width:180px;min-height:52px;font-weight:600;line-height:1.2}
+.map button{overflow-wrap:anywhere;position:relative;border:2px solid var(--teal);background:var(--score);border-radius:10px;width:78%;max-width:180px;min-height:52px;font-weight:600;line-height:1.2}
 .map .planned{border:1px dashed var(--outline);background:var(--paper)}
 .map [aria-pressed=true]{background:var(--ink);color:var(--on-fill);outline:3px solid var(--selection);outline-offset:2px}
 .atlas button:focus-visible{outline:3px solid var(--purple);outline-offset:3px}

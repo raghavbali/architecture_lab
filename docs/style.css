@@ -1,3 +1,5 @@
+@import './walkthrough.css';
+@import './playground.css';
 @import "./graph.css";
 @import './practice.css';
 :root{
@@ -28,7 +30,8 @@ option{background:var(--paper);color:var(--ink)}
   header .bar{display:grid;grid-template-columns:1fr auto;gap:8px}
   .bar strong{grid-area:1/1/2/3;justify-self:start}
   #theme{grid-area:1/2;justify-self:end}
-  header .bar select{max-width:120px;justify-self:end}
+  header .bar select{max-width:min(48vw,220px);justify-self:end}
+  .bar #explore{flex-basis:auto}
 }
 *{box-sizing:border-box}
 body{margin:0}
@@ -46,6 +49,7 @@ nav a,#next{font-size:15px;text-decoration:none;font-weight:600;display:inline-b
 nav a{padding:16px 0;color:var(--muted);border-bottom:3px solid transparent}
 nav [aria-current]{color:var(--teal);border-color:currentColor}
 small,aside{color:var(--muted)}
+main{overflow-wrap:anywhere}
 main:focus{outline:none}
 .meta{color:var(--teal);font: bold 13px/1.6 monospace;letter-spacing:1px;text-transform:uppercase}
 h1,h2,h3{font-family:Georgia,serif;line-height:1.12;font-weight:500;letter-spacing:-.035em}

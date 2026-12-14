@@ -1,0 +1,5 @@
+.vq .network{grid-row:1/3;padding-block:28px}
+.vq .network button{width:80%}
+.vq svg{display:block;width:min(100%,300px);margin:auto}
+.vq [aria-live]{font-weight:600;color:var(--teal)}
+.vq{overflow-wrap:anywhere}

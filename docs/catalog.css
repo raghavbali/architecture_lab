@@ -1,1 +1,8 @@
+@import './lessons/dcn/style.css';
 @import './lessons/dcn-v2/style.css';
+@import './lessons/deepfm/style.css';
+@import './lessons/quantization/style.css';
+@import './lessons/semantic-ids/style.css';
+@import './lessons/tiger/style.css';
+@import './lessons/transformer/style.css';
+@import './lessons/two-tower/style.css';

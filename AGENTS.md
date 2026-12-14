@@ -20,7 +20,7 @@ Preserve the static site in `docs/`. Use native ES modules and keep links and as
 
 ## Verify and review
 
-- Use shared color variables in docs/style.css for text, diagrams, controls and surfaces. Verify both themes, including selected states and readable contrast.
+- Use the shared .walkthrough and .toy layouts in docs/walkthrough.css and docs/playground.css. Use shared color variables in docs/style.css for text, diagrams, controls and surfaces. Verify both themes, including selected states and readable contrast.
 
 - Run `node scripts/catalog.mjs --check` and `node --test` from the repository root with Node.js 22 or later.
 - Serve with `python3 -m http.server 8000 -d docs`. Open the catalog, navigate through all three stages, and exercise the playground and practice controls. Reload to verify that the last location, stage completion, and rubric checks survive. Check narrow widths and keyboard navigation. If routing or asset URLs changed, verify that the site loads under a repository path.

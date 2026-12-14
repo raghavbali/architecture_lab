@@ -1,6 +1,10 @@
 # Architecture Lab
 
-Architecture Lab turns machine learning papers into short, interactive lessons for learning, experimenting, and practicing interview explanations. The first lesson covers [DCN V2 for web-scale ranking](https://arxiv.org/abs/2008.13535).
+Architecture Lab turns machine learning papers into short, interactive lessons for learning, experimenting, and practicing interview explanations. Start with [DCNv2](https://raghavbali.github.io/architecture_lab/#dcn-v2/learn) or explore the [knowledge graph](https://raghavbali.github.io/architecture_lab/#graph).
+
+- **Ranking** · Compare DCN’s shared scalar with DCNv2’s matrix, then use DeepFM to study shared embeddings.
+- **Retrieval** · Build a two-tower shortlist, then test how candidate selection limits the ranker.
+- **Generative retrieval** · Review Transformer attention and vector quantization. Build semantic IDs with residual quantization and use TIGER to decode candidates. The last two lessons cover different stages of the same paper.
 
 - **Learn** walks through the architecture and connects its mechanics to practical decisions.
 - **Playground** lets you change inputs and see their effects in a small interactive model.
@@ -10,7 +14,7 @@ Stage completion, your last location, and self-check selections are saved in you
 
 The site follows your device’s light or dark setting until you use the sun or moon button in the header. Your choice is saved in this browser profile.
 
-Open **Knowledge graph** to explore the relationships between papers and concepts. Selecting a planned topic explains its connections without changing your last lesson. A lesson becomes available when its catalog ID matches a graph node in `docs/graph.js`.
+Open **Knowledge graph** to explore the relationships between papers and concepts. The graph starts on your current topic. Select a neighbor to preview its connections or resume that lesson. A lesson becomes available when its catalog ID matches a graph node in `docs/graph.js`.
 
 ## Run locally
 
