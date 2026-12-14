@@ -19,7 +19,10 @@ function render() {
   const lesson = lessons.find(l=>l.id===id) || lessons[0];
   const {stages} = lesson;
   const name = 'lesson:'+lesson.id;
-  const state = saved[name] ||= {done:{},checks:{}};
+  const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const state = saved[name] = record(saved[name]);
+  state.done = record(state.done);
+  state.checks = record(state.checks);
   const stage = stages.find(s=>s.id===(step||state.last)) || stages[0];
   const i = stages.indexOf(stage);
   const href = s => '#'+lesson.id+'/'+s.id;
