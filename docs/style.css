@@ -1,3 +1,4 @@
+@import "./graph.css";
 @import './practice.css';
 :root{--ink:#172e2b;--muted:#52645f;--teal:#086854;--paper:#fffefa;--line:#d5ddd6; color:var(--ink);background:#f8f8f3;font:16px/1.55 system-ui,sans-serif}
 *{box-sizing:border-box}

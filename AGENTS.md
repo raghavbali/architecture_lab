@@ -10,6 +10,14 @@ Preserve the static site in `docs/`. Use native ES modules and keep links and as
 4. Put retrieval-practice content in `recall.js` and import it into the lesson entry point. Provide a prompt, interview follow-ups, self-check criteria with stable keys, and an AI-interviewer prompt. The shared Practice UI provides the timer, the tldraw link, and clipboard with a manual copy fallback.
 5. Put lesson styles in `style.css` and use `@import` there for lesson-specific stylesheets such as `play.css`. Scope selectors to the lesson. Run `node scripts/catalog.mjs` to update `docs/catalog.js` and `docs/catalog.css` from the lesson directories. Commit both generated files with the lesson change when they change.
 
+## Teach the architecture to a technical colleague
+
+- Open with the architecture, its job, input and output. Show the complete data flow before zooming into individual blocks. Start interactive traces at the input.
+- Carry one concrete example through the lesson. Explain the limitation of a baseline, motivate the new operation, define symbols and shapes, and work through the arithmetic. Explain what changes when an input changes.
+- Reuse the playground calculation and values. Identify omitted components and distinguish intermediate representations, raw scores and predictions.
+- Compare variants by tracing their wiring and explaining tradeoffs. Give a test that could change the choice. End with a verbal walkthrough, sketch and transfer question. Check that the reader can reconstruct the model without opening optional details.
+- In docs/graph.js match the lesson ID to its topic and explain each connection. Check both endpoints and the mobile layout. A planned topic must never link to an unavailable lesson.
+
 ## Verify and review
 
 - Run `node scripts/catalog.mjs --check` and `node --test` from the repository root with Node.js 22 or later.

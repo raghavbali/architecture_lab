@@ -6,7 +6,9 @@ Architecture Lab turns machine learning papers into short, interactive lessons f
 - **Playground** lets you change inputs and see their effects in a small interactive model.
 - **Practice** gives you a timed recall exercise, interviewer follow-ups, a self-check rubric, a tldraw whiteboard link, and a prompt you can copy into an AI chat.
 
-Stage completion, your last location, and self-check selections are saved in your browser’s local storage. Use the same browser and site origin to pick up where you left off.
+Stage completion, your last location, and self-check selections are saved in your browser’s local storage. Close the tab or quit the browser whenever you like. Reopen the site in the same profile at the same origin (scheme, host and port) to resume. Private sessions, clearing site data or blocking storage can erase or prevent saves. Progress does not sync across browsers or devices. Playground inputs and timers reset.
+
+Open **Knowledge graph** to explore the relationships between papers and concepts. Selecting a planned topic explains its connections without changing your last lesson. A lesson becomes available when its catalog ID matches a graph node in `docs/graph.js`.
 
 ## Run locally
 
@@ -23,6 +25,12 @@ The site uses native ES modules and needs no package install or build step. GitH
 Provide a paper link or PDF and any context that should shape the lesson, such as an interview level, an application domain, or how much math to include. For example, give a coding agent this request.
 
 > Add a lesson for the paper at [paper URL]. Aim it at a senior ML engineer working on e-commerce ranking. Explain the core mechanism and tradeoffs, make a playground that changes a meaningful model input, and end with interview practice. Cite the paper’s pages and figures where they support the explanation. Follow AGENTS.md.
+
+### What a good explanation does
+
+Start with what the architecture is, what it consumes and what it predicts. Walk a technical colleague through one example from input to output. Show where a simpler baseline falls short, then derive the key operation in words and numbers. Reuse those numbers in the playground. Explain the cost of the design and how you would test an alternative. Finish with a sketch and a prediction the reader can make without notes.
+
+For DCNv2, a reader should be able to explain why moving two dishes equally close can change their scores by different amounts, trace both branches and distinguish a raw score from a probability.
 
 Each lesson lives inside `docs/lessons/<slug>/`. Follow the DCN V2 lesson as a reference and regenerate the catalog after adding or changing lesson entry points or stylesheets.
 

@@ -8,7 +8,7 @@ export const recall = {
     'How would you debug regressions across new users, merchants, and inventory?'
   ],
   checks: [
-    { key: 'mechanics', label: 'Explained explicit feature crosses and their relationship to the deep branch.' },
+    { key: 'mechanics', label: 'Traced one dish from embeddings to score, explained the mix, original input and residual, and sketched both layouts.' },
     { key: 'tradeoffs', label: 'Discussed low-rank experts, capacity, latency, and serving cost.' },
     { key: 'evaluation', label: 'Covered leakage-safe offline evaluation and an online experiment.' },
     { key: 'judgment', label: 'Compared alternatives and identified failure modes and segments.' }

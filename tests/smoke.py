@@ -28,11 +28,15 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert not errors, errors
 
         page.goto(url+'#dcn-v2/learn')
-        page.click('text=Stacked')
+        assert '1 / 5' in page.inner_text('.note')
+        page.click('.note button')
+        assert '2 / 5' in page.inner_text('.note')
+        assert '1.68' in page.inner_text('.worked')
+        page.click('.switch button:has-text("Stacked")')
         assert page.locator('.network .join').count() == 0
         page.click('.input')
         assert 'embeddings' in page.inner_text('.note')
-        page.click('text=Parallel')
+        page.click('.switch button:has-text("Parallel")')
         page.click('.join')
         fits()
         page.check('#done')
@@ -53,6 +57,17 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             page.click("text=Copy prompt manually")
         assert 'DCNv2' in page.input_value('textarea')
         fits()
+        page.click('#explore')
+        page.wait_for_selector('.map')
+        assert '1 of 3' in page.inner_text('.topic')
+        assert page.locator('.map .planned').count() >= 1
+        fits()
+        page.locator('.map button').first.press('Enter')
+        assert 'Planned' in page.inner_text('.topic')
+        assert not page.locator('.topic a').count()
+        page.click('.topic button')
+        page.click('.topic a')
+        page.wait_for_selector('.practice')
         page.goto(url)
         page.reload()
         page.click('text=Reveal self-check')
@@ -61,4 +76,17 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         page.close()
         print('Passed at', width)
     browser.close()
+    # A new browser process with the same profile should resume without a hash.
+    profile = Path(temp, 'profile')
+    with pw.chromium.launch_persistent_context(profile) as context:
+        page = context.new_page()
+        page.goto(url)
+        page.check('#done')
+        page.click('#next')
+        page.wait_for_selector('.toy')
+    with pw.chromium.launch_persistent_context(profile) as context:
+        page = context.new_page()
+        page.goto(url)
+        page.wait_for_selector('.toy')
+        assert '1 of 3' in page.inner_text('#progress')
     server.shutdown()

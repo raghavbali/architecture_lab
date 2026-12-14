@@ -1,9 +1,13 @@
+import { graph } from './graph.js';
 import lessons from './catalog.js';
 import { practice } from './practice.js';
 
 const $ = s => document.querySelector(s);
 const key = 'architecture-lab:v1';
-const warn = () => $('#storage').textContent = 'Local storage unavailable. Progress may only last for this visit.';
+function warn() {
+  $('aside').hidden = true;
+  $('#storage').textContent = 'Local storage unavailable. Progress may only last for this visit.';
+}
 let saved = {};
 try {
   const data = JSON.parse(localStorage.getItem(key));
@@ -17,6 +21,19 @@ $('#library').onchange = e => location.hash = e.target.value;
 function render() {
   const [id,step] = (location.hash.slice(1) || saved.last || '').toString().split('/');
   const lesson = lessons.find(l=>l.id===id) || lessons[0];
+  const exploring = id==='graph';
+  document.body.classList.toggle('exploring',exploring);
+  $('.track').hidden = $('footer').hidden = exploring;
+  $('#library').hidden = exploring;
+  $('#explore').href = exploring ? '#'+(saved.last || lesson.id) : '#graph';
+  $('#explore').textContent = exploring ? '← Back to lessons' : 'Knowledge graph';
+  if(exploring) {
+    document.title = 'Knowledge graph | Architecture Lab';
+    graph($('main'),lessons,saved);
+    $('main').focus({preventScroll:true});
+    window.scrollTo(0,0);
+    return;
+  }
   const {stages} = lesson;
   const name = 'lesson:'+lesson.id;
   const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
