@@ -98,6 +98,8 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         lessons = page.locator('#library option').evaluate_all('(items) => items.map(item => item.value)')
         topics = page.locator('.map button:not(.planned)').evaluate_all(
             '(items) => items.map(item => item.dataset.topic)')
+        tracks = page.locator('.map button').evaluate_all(
+            '(items) => Object.fromEntries(items.map(b => [b.dataset.topic, b.parentElement.dataset.track]))')
         assert sorted(lessons) == sorted(topics)
         assert {'dcn', 'deepfm', 'dcn-v2', 'two-tower', 'transformer',
                 'quantization', 'semantic-ids', 'tiger'} <= set(topics)
@@ -114,8 +116,6 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         assert page.locator('.practice input').first.is_checked()
         assert '1 of 3' in page.inner_text('#progress')
         # Exercise every lesson from the graph, including separate saved progress.
-        tracks = page.locator('.map button').evaluate_all(
-            '(items) => Object.fromEntries(items.map(b => [b.dataset.topic, b.parentElement.dataset.track]))')
         for slug in (topic for topic in topics if topic != 'dcn-v2'):
             page.click('#explore')
             page.click(f'button[data-track="{tracks[slug]}"]')
