@@ -4,7 +4,7 @@ export function practice(root, lesson, checks = {}, save = () => {}) {
   const section = document.createElement('section');
   section.className = 'practice';
   const el = (tag, text, cls) => { const node = document.createElement(tag); if (text) node.textContent = text; if (cls) node.className = cls; return node; };
-  section.append(el('p', 'RETRIEVAL PRACTICE', 'practice__eyebrow'), el('h2', 'Talk it through'), el('p', data.prompt));
+  section.append(el('p', 'VERBAL RECALL', 'practice__eyebrow'), el('h2', 'Talk it through'), el('p', data.prompt));
   const timer = el('div', '', 'practice__timer');
   const display = el('strong', '05:00');
   const start = el('button', 'Start timer');
@@ -18,5 +18,5 @@ export function practice(root, lesson, checks = {}, save = () => {}) {
   const link = el('a', 'Open a whiteboard ↗'); link.href = 'https://www.tldraw.com/'; link.target = '_blank'; link.rel = 'noopener noreferrer'; section.append(link);
   const follow = el('details'); follow.append(el('summary', 'Reveal interviewer follow-ups')); const list = el('ol'); (data.followups || []).forEach(q => list.append(el('li', q))); follow.append(list); section.append(follow);
   const rubric = el('details'); rubric.append(el('summary', 'Reveal self-check rubric')); (data.checks || []).forEach(item => { const label = el('label', '', 'practice__check'); const input = document.createElement('input'); input.type = 'checkbox'; input.checked = !!checks[item.key]; input.addEventListener('change', () => { checks[item.key] = input.checked; save(checks); }); label.append(input, document.createTextNode(item.label)); rubric.append(label); }); section.append(rubric);
-  const copy = el('button', 'Copy AI interviewer prompt'); const status = el('span', '', 'practice__status'); const fallback = el('details'); fallback.append(el('summary', 'Copy prompt manually')); const text = el('textarea'); text.value = data.aiPrompt || ''; text.readOnly = true; text.setAttribute('aria-label', 'AI interviewer prompt'); fallback.append(text); copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text.value); status.textContent = 'Copied.'; } catch { status.textContent = 'Select and copy the prompt below.'; fallback.open = true; text.focus(); text.select(); } }); section.append(copy, status, fallback); root.append(section);
+  const copy = el('button', 'Copy AI interviewer prompt'); const status = el('span', '', 'practice__status'); status.setAttribute("role", "status"); const fallback = el('details'); fallback.append(el('summary', 'Copy prompt manually')); const text = el('textarea'); text.value = data.aiPrompt || ''; text.readOnly = true; text.setAttribute('aria-label', 'AI interviewer prompt'); fallback.append(text); copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text.value); status.textContent = 'Copied.'; } catch { status.textContent = 'Select and copy the prompt below.'; fallback.open = true; text.focus(); text.select(); } }); section.append(copy, status, fallback); root.append(section);
 }

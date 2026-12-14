@@ -66,7 +66,7 @@ export function play(root) {
     const noodles = `Chili noodles · ${noodleScore}`;
     const rice = `Rice bowl · ${bowlScore}`;
     if (noodleScore === bowlScore) {
-      ranking.textContent = `Tied — ${noodles} / ${rice}`;
+      ranking.textContent = `Tied at displayed precision — ${noodles} / ${rice}`;
     } else {
       const dishes = trace.score > riceScore ? [noodles, rice] : [rice, noodles];
       ranking.textContent = `1. ${dishes[0]}  /  2. ${dishes[1]}`;
