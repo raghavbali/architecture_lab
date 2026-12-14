@@ -1,0 +1,4 @@
+.embeddings .network{grid-row:1/3;padding-block:28px}
+.embeddings .network button{width:72%;overflow-wrap:anywhere}
+.embeddings .toy-slider span{gap:12px}
+.embeddings .toy-trace dd{margin-left:0}

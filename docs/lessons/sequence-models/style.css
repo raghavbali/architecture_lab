@@ -1,0 +1,5 @@
+.sequences .routes{display:flex;justify-content:center;flex-wrap:wrap;padding:16px 0 6px;background:var(--board)}
+.sequences .routes button{font-size:14px;min-height:44px;background:transparent;color:var(--teal);border:0;border-radius:22px;padding:6px 10px}
+.sequences .routes [aria-pressed=true]{background:var(--ink);color:var(--on-fill)}
+.sequences .network button{width:76%}
+.sequences .toy-trace dd{overflow-wrap:anywhere;max-width:100%}

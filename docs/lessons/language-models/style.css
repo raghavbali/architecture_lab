@@ -1,0 +1,8 @@
+.language-models .network {grid-row:1/3;padding:24px 4%}
+.language-models .network .models {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+.language-models .network .models button {width:100%}
+.language-models .network .models [aria-pressed=true] {background:var(--ink);color:var(--on-fill)}
+.language-models .network button {width:84%}
+.language-models .toy-trace section {padding:12px 0;border-top:1px solid var(--line)}
+.language-models .toy-trace section p {margin:4px 0}
+.language-models .toy-trace strong {color:var(--teal)}
