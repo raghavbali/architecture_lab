@@ -1,0 +1,4 @@
+.semantic-ranking .network{grid-row:1/3;padding-block:28px}
+.semantic-ranking .network button{width:80%}
+.semantic-ranking{overflow-wrap:anywhere}
+.semantic-ranking .toy-ranking strong{color:var(--teal)}

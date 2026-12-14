@@ -114,8 +114,11 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         assert page.locator('.practice input').first.is_checked()
         assert '1 of 3' in page.inner_text('#progress')
         # Exercise every lesson from the graph, including separate saved progress.
+        tracks = page.locator('.map button').evaluate_all(
+            '(items) => Object.fromEntries(items.map(b => [b.dataset.topic, b.parentElement.dataset.track]))')
         for slug in (topic for topic in topics if topic != 'dcn-v2'):
             page.click('#explore')
+            page.click(f'button[data-track="{tracks[slug]}"]')
             page.click(f'[data-topic="{slug}"]')
             assert page.get_attribute('.topic a', 'href') == '#'+slug
             page.click('.topic a')

@@ -1,0 +1,4 @@
+.multi-task .network{grid-row:1/3;padding-block:28px}
+.multi-task .network button{width:80%}
+.multi-task{overflow-wrap:anywhere}
+.multi-task .toy-ranking strong{color:var(--teal)}

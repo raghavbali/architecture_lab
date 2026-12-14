@@ -16,7 +16,7 @@ Preserve the static site in `docs/`. Use native ES modules and keep links and as
 - Carry one concrete example through the lesson. Explain the limitation of a baseline, motivate the new operation, define symbols and shapes, and work through the arithmetic. Explain what changes when an input changes.
 - Reuse the playground calculation and values. Identify omitted components and distinguish intermediate representations, raw scores and predictions.
 - Compare variants by tracing their wiring and explaining tradeoffs. Give a test that could change the choice. End with a verbal walkthrough, sketch and transfer question. Check that the reader can reconstruct the model without opening optional details.
-- In docs/graph.js match the lesson ID to its topic and explain each connection. Check both endpoints and the mobile layout. A planned topic must never link to an unavailable lesson.
+- In docs/graph.js add the lesson ID and a question to one track, then explain each connection in edges. Adjacent pairs form rows. Connect the new topic to an existing one and verify navigation in both directions. Only list implemented lessons. For a linear trace, docs/guided.js supplies diagram controls and a resettable calculation. See hstu for an example.
 
 ## Verify and review
 

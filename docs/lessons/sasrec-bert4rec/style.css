@@ -1,0 +1,7 @@
+.sequential .network {grid-row:1/3;padding:24px 4%}
+.sequential .network .wide {width:78%}
+.sequential .network .rails {justify-content:space-around}
+.sequential .toy-trace section {padding:12px 0;border-top:1px solid var(--line)}
+.sequential .toy-trace section p {margin:4px 0}
+.sequential .toy-trace span {color:var(--teal);font-variant-numeric:tabular-nums}
+.sequential [data-ranking] {white-space:pre-line}
