@@ -18,11 +18,11 @@ const edges = [
   ['semantic-ids','tiger','TIGER predicts the codes in a semantic ID.']
 ];
 
-export function graph(root, lessons, saved) {
+export function graph(root, lessons, saved, current) {
   const available = new Map(lessons.map(l=>[l.id,l]));
   root.innerHTML = `<div class="meta">Architecture Lab / Explore</div>
     <h1>Knowledge graph</h1>
-    <p class="intro">Select a topic to explore its connections. Solid outlines mark available lessons. Dashed outlines mark planned topics.</p>
+    <p class="intro">Select a topic to explore its connections. ${topics.filter(([id])=>available.has(id)).length} lessons available. Highlighted lines show how the selected topic relates to its neighbors.</p>
     <section class="atlas"><div class="map"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
     <div class="topic" aria-live="polite"></div></section>`;
   const map = root.querySelector('.map');
@@ -34,6 +34,7 @@ export function graph(root, lessons, saved) {
     const name = available.get(id)?.title || label;
     names.set(id,name);
     button.textContent = name;
+    button.dataset.topic = id;
     button.classList.toggle('planned', !available.has(id));
     button.onclick = () => select(id,question);
     buttons.set(id,button);
@@ -77,5 +78,5 @@ export function graph(root, lessons, saved) {
       panel.append(link);
     });
   }
-  buttons.get('dcn-v2').click();
+  (buttons.get(current) || buttons.get('dcn-v2')).click();
 }

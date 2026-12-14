@@ -1,0 +1,93 @@
+.toy {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.toy > div {
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.toy h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.toy p {
+  margin: 0.55rem 0 1rem;
+}
+
+.toy-trace {
+  background: var(--trace);
+}
+
+.toy-slider {
+  display: block;
+  margin-block: 0.75rem;
+}
+
+.toy-slider span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.toy-slider input {
+  width: 100%;
+  margin: 0;
+  min-height: 2rem;
+  accent-color: var(--teal);
+}
+
+.toy button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--paper);
+  color: var(--teal);
+  font: inherit;
+  cursor: pointer;
+}
+
+.toy :is(button, input, a):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.toy dl {
+  margin: 0;
+}
+
+.toy dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.toy dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.toy a {
+  color: var(--teal);
+}
+
+.toy-ranking {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+
+.toy-ranking [data-ranking] {
+  margin-bottom: 0;
+  color: var(--teal);
+  font-weight: 700;
+}

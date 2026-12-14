@@ -95,11 +95,12 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         page.click('#explore')
         page.wait_for_selector('.map')
         assert '1 of 3' in page.inner_text('.topic')
-        assert page.locator('.map .planned').count() >= 1
+        assert page.locator('.map .planned').count() == 0
+        assert page.locator('.map button').count() == 8
         check_themes()
         page.locator('.map button').first.press('Enter')
-        assert 'Planned' in page.inner_text('.topic')
-        assert not page.locator('.topic a').count()
+        assert '0 of 3' in page.inner_text('.topic')
+        assert page.get_attribute('.topic a', 'href') == '#dcn'
         page.click('.topic button')
         page.click('.topic a')
         page.wait_for_selector('.practice')
@@ -108,6 +109,44 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         page.click('text=Reveal self-check')
         assert page.locator('.practice input').first.is_checked()
         assert '1 of 3' in page.inner_text('#progress')
+        # Exercise every lesson from the graph, including separate saved progress.
+        for slug in ['dcn','deepfm','two-tower','transformer','quantization','semantic-ids','tiger']:
+            page.click('#explore')
+            page.click(f'[data-topic="{slug}"]')
+            assert page.get_attribute('.topic a', 'href') == '#'+slug
+            page.click('.topic a')
+            page.wait_for_selector('.network')
+            assert page.input_value('#library') == slug
+            assert '0 of 3' in page.inner_text('#progress')
+            note = page.inner_text('.note')
+            page.click('.note button')
+            assert note != page.inner_text('.note')
+            check_themes()
+            page.check('#done')
+            page.click('#next')
+            slider = page.locator('#panel input[type=range]').first
+            initial = slider.input_value()
+            slider.press('Home')
+            if slider.input_value() == initial:
+                slider.press('End')
+            assert slider.input_value() != initial
+            page.click('text=Reset inputs')
+            assert slider.input_value() == initial
+            check_themes()
+            page.click('#next')
+            page.click('text=Reveal self-check')
+            assert not page.locator('.practice input').first.is_checked()
+            page.locator('.practice input').first.check()
+            check_themes()
+            page.click('#explore')
+            page.wait_for_selector(f'[data-topic="{slug}"][aria-pressed=true]')
+            assert '1 of 3' in page.inner_text('.topic')
+            page.click('.topic a')
+            page.wait_for_selector('.practice')
+        page.select_option('#library', 'dcn-v2')
+        page.wait_for_function("document.title.startsWith('DCNv2')")
+        page.click('text=Reveal self-check')
+        assert page.locator('.practice input').first.is_checked()
         page.close()
         print('Passed at', width)
     browser.close()

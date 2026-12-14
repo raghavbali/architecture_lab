@@ -1,0 +1,9 @@
+.transformer .network { grid-row: 1 / 3; padding: 24px 4%; }
+.transformer .network button { width: 46%; }
+.transformer .network .tf-merge { width: 82%; }
+.transformer .network .tf-pair { justify-content: space-around; }
+.transformer .network .tf-fork { width: 96%; }
+.transformer .note button { overflow-wrap: anywhere; }
+.transformer .tf-bars { display: flex; margin: 20px 0; border-radius: 6px; overflow: hidden; }
+.transformer .tf-bars span { text-align: center; padding: 8px 0; background: var(--cross); font-size: 13px; font-weight: bold; }
+.transformer .tf-bars span + span { background: var(--deep); }

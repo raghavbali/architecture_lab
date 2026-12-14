@@ -13,7 +13,7 @@ function learn(root) {
   const example = scoreDish(0.8, 0.4);
   const pair = key => "[" + example[key].map(x => x.toFixed(2)).join(", ") + "]";
   root.innerHTML = `
-  <section class="dcn">
+  <section class="walkthrough dcn-v2">
     <h2>1. Follow one dish through the ranker</h2>
     <p>Imagine we have already retrieved 100 dishes. For each one, concatenate user and dish embeddings with numeric features into a vector x₀ of length d. We want one score per dish. Start at the top and select each block to follow the data.</p>
     <div class="board">

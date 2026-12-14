@@ -20,16 +20,17 @@ for (const lesson of lessons) $('#library').add(new Option(lesson.title,lesson.i
 $('#library').onchange = e => location.hash = e.target.value;
 function render() {
   const [id,step] = (location.hash.slice(1) || saved.last || '').toString().split('/');
-  const lesson = lessons.find(l=>l.id===id) || lessons[0];
+  const lesson = lessons.find(l=>l.id===id) || lessons.find(l=>l.id==='dcn-v2') || lessons[0];
   const exploring = id==='graph';
   document.body.classList.toggle('exploring',exploring);
   $('.track').hidden = $('.lesson-actions').hidden = exploring;
   $('#library').hidden = exploring;
-  $('#explore').href = exploring ? '#'+(saved.last || lesson.id) : '#graph';
+  const previous = lessons.find(l=>l.id===saved.last) || lesson;
+  $('#explore').href = exploring ? '#'+previous.id : '#graph';
   $('#explore').textContent = exploring ? '← Back to lessons' : 'Knowledge graph';
   if(exploring) {
     document.title = 'Knowledge graph | Architecture Lab';
-    graph($('main'),lessons,saved);
+    graph($('main'),lessons,saved,previous.id);
     $('main').focus({preventScroll:true});
     window.scrollTo(0,0);
     return;

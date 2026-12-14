@@ -1,0 +1,8 @@
+.two-tower .network{grid-row:1/3;padding-block:28px}
+.two-tower .network .lines{justify-content:space-around}
+.two-tower .network .lines i{margin:0 1%}
+.two-tower .network button{overflow-wrap:anywhere}
+.two-tower .toy-trace ol{padding-left:22px;font-variant-numeric:tabular-nums}
+.two-tower .track-score{background:var(--line);margin:5px 0 12px;border-radius:4px;overflow:hidden}
+.two-tower .track-score div{height:7px;background:var(--muted)}
+.two-tower .track-score .kept{background:var(--teal)}
