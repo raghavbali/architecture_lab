@@ -1,0 +1,35 @@
+@import './practice.css';
+:root{--ink:#172e2b;--muted:#52645f;--teal:#086854;--paper:#fffefa;--line:#d5ddd6; color:var(--ink);background:#f8f8f3;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+.wrap{width:min(1040px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,.track,footer,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{padding:16px 0}
+.bar strong{display:flex;gap:10px;align-items:center;font: bold 23px Georgia,serif;letter-spacing:-.7px}
+select,button{font:inherit;color:inherit;cursor:pointer}
+select{max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:transparent}
+a{color:var(--teal);text-underline-offset:4px}
+.track{border-bottom:1px solid var(--line);margin-bottom:34px}
+nav{display:flex;gap:28px}
+nav a,#next{font-size:15px;text-decoration:none;font-weight:600;display:inline-block}
+nav a{padding:16px 0;color:var(--muted);border-bottom:3px solid transparent}
+nav [aria-current]{color:var(--teal);border-color:currentColor}
+small,aside{color:var(--muted)}
+main:focus{outline:none}
+.meta{color:var(--teal);font: bold 13px/1.6 monospace;letter-spacing:1px;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.12;font-weight:500;letter-spacing:-.035em}
+h1{font-size:clamp(36px,5vw,62px);margin:14px 0}
+h2{font-size:30px}
+.intro{font-size:clamp(17px,2vw,20px);max-width:76ch;color:var(--muted);margin:0 0 26px}
+footer{border-top:1px solid var(--line);padding:22px 0 12px;margin-top:30px}
+footer label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);flex-shrink:0}
+#next{padding:12px 20px;background:var(--teal);color:white;border-radius:8px}
+aside{font-size:13px;margin-bottom:38px}
+#storage:empty{display:none}
+@media(max-width:640px){
+.bar strong{font-size:19px;gap:6px}.bar svg{width:24px}.bar select{font-size:14px;padding:8px 4px;max-width:43%}
+nav{width:100%;justify-content:space-between;gap:4px}nav a{font-size:clamp(12px,3.55vw,15px);padding:12px 0}
+.track{gap:6px;padding-bottom:6px;margin-bottom:20px}.meta{font-size:11px}
+}

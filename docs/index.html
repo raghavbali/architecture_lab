@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Lab</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./catalog.css">
+<header><div class="wrap bar">
+<strong><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#116854" d="M0 9 15 1 30 9 15 17Z"/><path fill="none" stroke="#116854" stroke-width="3" d="m1 16 14 7 14-7M1 23l14 7 14-7"/></svg>Architecture Lab</strong>
+<select id="library" aria-label="Choose a lesson"></select>
+</div></header>
+<div class="wrap">
+<p id="storage" role="status"></p>
+<div class="track"><nav aria-label="Lesson steps"></nav><small id="progress" aria-live="polite"></small></div>
+<main tabindex="-1"></main>
+<footer><label><input id="done" type="checkbox"> Mark step complete</label><a id="next"></a></footer>
+<aside>Progress stays in this browser on this device. Clearing site data removes it.</aside>
+</div>
+<script type="module" src="./app.js"></script>
+</html>

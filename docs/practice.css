@@ -1,0 +1,15 @@
+.practice { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.25rem, 4vw, 2.5rem); margin-block: 2rem; line-height: 1.6; overflow-wrap: anywhere; }
+.practice h2 { margin: .2rem 0 .75rem; font-family: Georgia, serif; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; }
+.practice__eyebrow { color: var(--teal); font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.practice button { background: var(--teal); color: white; border: 0; border-radius: 5px; padding: .65rem .9rem; font: inherit; cursor: pointer; }
+.practice button:focus-visible, .practice a:focus-visible, .practice summary:focus-visible, .practice input:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+.practice__timer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.25rem 0; }
+.practice__timer strong { font-variant-numeric: tabular-nums; font-size: 1.5rem; margin-right: .4rem; }
+.practice a { color: var(--teal); }
+.practice details { border-top: 1px solid var(--line); padding: 1rem 0; margin-top: 1rem; }
+.practice summary { cursor: pointer; font-weight: 700; }
+.practice li { margin-block: .6rem; }
+.practice__check { display: flex; gap: .7rem; align-items: flex-start; margin-top: .8rem; }
+.practice__check input { margin-top: .4rem; accent-color: var(--teal); }
+.practice__status { margin-left: .7rem; color: var(--muted); }
+.practice textarea { box-sizing: border-box; width: 100%; min-height: 10rem; margin-top: 1rem; padding: .75rem; border: 1px solid var(--line); background: white; color: var(--ink); font: inherit; }
