@@ -2,19 +2,27 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./theme.js"></script>
 <title>Architecture Lab</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./catalog.css">
 <header><div class="wrap bar">
-<strong><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#116854" d="M0 9 15 1 30 9 15 17Z"/><path fill="none" stroke="#116854" stroke-width="3" d="m1 16 14 7 14-7M1 23l14 7 14-7"/></svg>Architecture Lab</strong>
+<strong><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="currentColor" d="M0 9 15 1 30 9 15 17Z"/><path fill="none" stroke="currentColor" stroke-width="3" d="m1 16 14 7 14-7M1 23l14 7 14-7"/></svg>Architecture Lab</strong>
+<a id="explore" href="#graph">Knowledge graph</a>
 <select id="library" aria-label="Choose a lesson"></select>
+<button id="theme" type="button" aria-label="Switch theme">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+</svg></button>
 </div></header>
 <div class="wrap">
 <p id="storage" role="status"></p>
 <div class="track"><nav aria-label="Lesson steps"></nav><small id="progress" aria-live="polite"></small></div>
 <main tabindex="-1"></main>
-<footer><label><input id="done" type="checkbox"> Mark step complete</label><a id="next"></a></footer>
-<aside>Progress stays in this browser on this device. Clearing site data removes it.</aside>
+<div class="lesson-actions"><label><input id="done" type="checkbox"> Mark step complete</label><a id="next"></a></div>
+<aside>You can close the tab. This browser profile remembers your last step, completed steps and self-checks across sessions on this site. Clearing site data removes them. Sliders and timers reset.</aside>
+<footer>Created by <a href="https://raghavbali.github.io/">Raghav Bali</a> <span>using ❤️ OpenAI-Astra6.3</span></footer>
 </div>
 <script type="module" src="./app.js"></script>
 </html>
