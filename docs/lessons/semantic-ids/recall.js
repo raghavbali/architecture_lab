@@ -8,7 +8,7 @@ export const recall = {
   ],
   checks:[
     {key:'path',label:'Separated content embedding, latent vector, integer codes and decoder output.'},
-    {key:'math',label:'Chose two nearest vectors, subtracted residuals and summed vectors for reconstruction.'},
+    {key:'math',label:'At each level, subtracted the nearest vector from the current residual. Summed the selected vectors for reconstruction.'},
     {key:'identity',label:'Explained boundaries, collisions and unique suffixes.'},
     {key:'deployment',label:'Separated offline tokenization from retrieval and named a versioning risk.'}
   ],

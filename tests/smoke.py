@@ -95,8 +95,12 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         page.click('#explore')
         page.wait_for_selector('.map')
         assert '1 of 3' in page.inner_text('.topic')
-        assert page.locator('.map .planned').count() == 0
-        assert page.locator('.map button').count() == 8
+        lessons = page.locator('#library option').evaluate_all('(items) => items.map(item => item.value)')
+        topics = page.locator('.map button:not(.planned)').evaluate_all(
+            '(items) => items.map(item => item.dataset.topic)')
+        assert sorted(lessons) == sorted(topics)
+        assert {'dcn', 'deepfm', 'dcn-v2', 'two-tower', 'transformer',
+                'quantization', 'semantic-ids', 'tiger'} <= set(topics)
         check_themes()
         page.locator('.map button').first.press('Enter')
         assert '0 of 3' in page.inner_text('.topic')
@@ -110,7 +114,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         assert page.locator('.practice input').first.is_checked()
         assert '1 of 3' in page.inner_text('#progress')
         # Exercise every lesson from the graph, including separate saved progress.
-        for slug in ['dcn','deepfm','two-tower','transformer','quantization','semantic-ids','tiger']:
+        for slug in (topic for topic in topics if topic != 'dcn-v2'):
             page.click('#explore')
             page.click(f'[data-topic="{slug}"]')
             assert page.get_attribute('.topic a', 'href') == '#'+slug
