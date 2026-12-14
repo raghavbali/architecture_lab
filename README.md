@@ -8,6 +8,8 @@ Architecture Lab turns machine learning papers into short, interactive lessons f
 
 Stage completion, your last location, and self-check selections are saved in your browser’s local storage. Close the tab or quit the browser whenever you like. Reopen the site in the same profile at the same origin (scheme, host and port) to resume. Private sessions, clearing site data or blocking storage can erase or prevent saves. Progress does not sync across browsers or devices. Playground inputs and timers reset.
 
+The site follows your device’s light or dark setting until you use the sun or moon button in the header. Your choice is saved in this browser profile.
+
 Open **Knowledge graph** to explore the relationships between papers and concepts. Selecting a planned topic explains its connections without changing your last lesson. A lesson becomes available when its catalog ID matches a graph node in `docs/graph.js`.
 
 ## Run locally

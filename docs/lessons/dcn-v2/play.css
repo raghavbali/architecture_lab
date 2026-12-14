@@ -22,7 +22,7 @@
 }
 
 .toy-trace {
-  background: #faf6ed;
+  background: var(--trace);
 }
 
 .toy-slider {
