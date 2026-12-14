@@ -33,3 +33,5 @@ node --test
 ```
 
 Use Node.js 22 or later for the catalog and tests. See [AGENTS.md](AGENTS.md) for the module contract and review steps.
+
+For browser regression checks, install Python Playwright in a virtual environment with `python -m pip install playwright==1.51.0`, then run `python -m playwright install chromium` and `python tests/smoke.py`. The test serves a temporary project subpath at four viewport widths on Linux or macOS.
