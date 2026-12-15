@@ -22,8 +22,13 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     browser = pw.chromium.launch()
     context = browser.new_context(viewport={'width': 320, 'height': 820})
     page = context.new_page()
+    # A browser may still have the original unversioned exporter cached.
+    for script in ('study.js', 'study-pack.js'):
+        page.route('**/' + script, lambda route: route.fulfill(
+            content_type='application/javascript', body='throw Error("stale exporter")'))
     page.goto(url)
     page.get_by_role('link', name='Offline & print').click()
+    page.wait_for_selector("#topics input")
     ids = page.locator('#topics input').evaluate_all('(inputs)=>inputs.map(i=>i.value)')
     with page.expect_download() as downloaded:
         page.click('#offline')
@@ -41,10 +46,19 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert reader.get_by_text('How do you control cost?', exact=True).is_visible()
     assert reader.get_by_text('Parallel', exact=True).count()
     assert reader.get_by_text('Stacked', exact=True).count()
+    assert 'Explain it to a colleague' not in reader.inner_text('main')
+    assert 'Sketch the two paths from memory' not in reader.inner_text('main')
+    assert 'Sketch an experiment with a fixed candidate budget' not in reader.inner_text('main')
+    assert 'LightGCN and CLIP can each index one vector per item' in reader.inner_text('main')
     context.set_offline(False)
     page.click('#none')
     assert page.locator('#print').is_disabled()
     page.check('input[value=dcn-v2]')
+    page.check('input[value=recall]')
+    with page.expect_download() as downloaded:
+        page.click('#markdown')
+    assert 'Sketch the two paths from memory' in downloaded.value.path().read_text()
+    page.uncheck('input[value=recall]')
     page.check('input[value=followups]')
     with page.expect_download() as downloaded:
         page.click('#markdown')
@@ -53,6 +67,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert 'How do you control cost?' in md and 'Playground ·' not in md
     assert '[DCNv2](<#topic-dcn-v2>)' in md and 'https://arxiv.org/' in md
     assert '| HSTU | OneRec |' in md
+    assert 'Sketch the two paths from memory' not in md
     assert '#### Interview follow-ups' in md and '#### AI interviewer prompt' not in md
     page.uncheck('input[value=followups]')
     page.check('input[value=checks]')
@@ -65,6 +80,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert 'Knowledge graph' in words and 'How do you control cost?' in words
     assert 'Playground ·' not in words and 'Download Markdown' not in words
     assert 'Self-check' in words and 'Interview follow-ups' not in words
+    assert 'Sketch the two paths from memory' not in ' '.join(words.split())
     links = [link for p in pdf for link in p.get_links()]
     assert any(link.get('uri', '').startswith('https://arxiv.org/') for link in links)
     assert any(link['kind'] in (fitz.LINK_GOTO, fitz.LINK_NAMED) for link in links)
