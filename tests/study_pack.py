@@ -33,6 +33,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     context.set_offline(True)
     reader.goto(offline.as_uri())
     assert reader.locator('article').count() == len(ids)
+    assert reader.locator('[id$="-practice"]').count() == 0
     assert reader.locator('details,script,input,button,[id$="-play"]').count() == 0
     assert reader.locator('a[href^="#"]').evaluate_all(
         'links=>links.every(a=>document.getElementById(a.hash.slice(1)))')
@@ -44,6 +45,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     page.click('#none')
     assert page.locator('#print').is_disabled()
     page.check('input[value=dcn-v2]')
+    page.check('input[value=followups]')
     with page.expect_download() as downloaded:
         page.click('#markdown')
     md = downloaded.value.path().read_text()
@@ -51,6 +53,9 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert 'How do you control cost?' in md and 'Playground ·' not in md
     assert '[DCNv2](<#topic-dcn-v2>)' in md and 'https://arxiv.org/' in md
     assert '| HSTU | OneRec |' in md
+    assert '#### Interview follow-ups' in md and '#### AI interviewer prompt' not in md
+    page.uncheck('input[value=followups]')
+    page.check('input[value=checks]')
     # Exercise the print action and inspect the resulting browser PDF.
     page.evaluate('window.print = () => window.dispatchEvent(new Event("beforeprint"))')
     page.click('#print')
@@ -59,9 +64,32 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     words = ' '.join(p.get_text() for p in pdf)
     assert 'Knowledge graph' in words and 'How do you control cost?' in words
     assert 'Playground ·' not in words and 'Download Markdown' not in words
+    assert 'Self-check' in words and 'Interview follow-ups' not in words
     links = [link for p in pdf for link in p.get_links()]
     assert any(link.get('uri', '').startswith('https://arxiv.org/') for link in links)
     assert any(link['kind'] in (fitz.LINK_GOTO, fitz.LINK_NAMED) for link in links)
+    # Verify a practice-only pack across multiple topics, and a graph-only pack.
+    page.check('input[value=deepfm]')
+    for key in ['checks','learn','graph']:
+        page.uncheck(f'input[value={key}]')
+    assert page.locator('#offline').is_disabled()
+    for key in ['recall','aiPrompt']:
+        page.check(f'input[value={key}]')
+    with page.expect_download() as downloaded:
+        page.click('#offline')
+    downloaded.value.save_as(offline)
+    reader.reload()
+    assert reader.locator('article').count() == 2
+    assert reader.get_by_role('heading', name='AI interviewer prompt', exact=True).count() == 2
+    assert reader.locator('[id$="-learn"], table').count() == 0
+    assert reader.locator('article').evaluate_all(
+        'articles=>articles.every(a=>a.querySelector("p")?.textContent.trim())')
+    for key in ['recall','aiPrompt']:
+        page.uncheck(f'input[value={key}]')
+    page.check('input[value=graph]')
+    page.click('#print')
+    assert page.locator('#print-pack table').count() > 0
+    assert page.locator('#print-pack article, #print-pack a[href^="#topic-"]').count() == 0
     browser.close()
     server.shutdown()
     print('Passed offline HTML, Markdown and linked PDF checks')

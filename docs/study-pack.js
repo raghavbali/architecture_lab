@@ -75,10 +75,12 @@ function stageContent(stage) {
   return root;
 }
 
-function practice(recall) {
+function practice(recall,sections,intro) {
   const root = el('div');
-  root.append(el('p',recall.prompt),el('h4','Interview follow-ups'),list(recall.followups),
-    el('h4','Self-check'),list(recall.checks.map(check=>check.label)),el('h4','AI interviewer prompt'),el('p',recall.aiPrompt));
+  if(sections.has('recall')) root.append(el('p',intro),el('p',recall.prompt));
+  if(sections.has('followups')) root.append(el('h4','Interview follow-ups'),list(recall.followups));
+  if(sections.has('checks')) root.append(el('h4','Self-check'),list(recall.checks.map(check=>check.label)));
+  if(sections.has('aiPrompt')) root.append(el('h4','AI interviewer prompt'),el('p',recall.aiPrompt));
   return root;
 }
 
@@ -109,32 +111,41 @@ function graphOverview(included) {
   return section;
 }
 
-export function makePack(selected) {
+export function makePack(selected,sections = new Set(['graph','learn'])) {
   const pack = el('main');
   pack.className = 'reader';
   const byId = new Map(selected.map(lesson=>[lesson.id,lesson]));
   const contents = el('h1','Architecture Lab study pack');
   contents.id = 'contents';
   pack.append(contents);
+  const hasPractice = ['recall','followups','checks','aiPrompt'].some(key=>sections.has(key));
+  if(!sections.has('learn') && !hasPractice) {
+    if(sections.has('graph')) pack.append(graphOverview(new Map()));
+    return pack;
+  }
   for(const [name,topics] of Object.entries(tracks)) {
     const included = topics.filter(([id])=>byId.has(id));
     if(included.length) pack.append(el('h2',name),list(included.map(([id])=>link(byId.get(id).title,'#topic-'+id))));
   }
-  pack.append(graphOverview(byId));
+  if(sections.has('graph')) pack.append(graphOverview(byId));
   for(const lesson of selected) {
     const article = el('article');
     const heading = el('h2',lesson.title);
     heading.id = 'topic-'+lesson.id;
     article.append(heading,link('Read the paper',lesson.source));
-    for(const stage of lesson.stages.filter(stage=>stage.id!=='play')) {
+    for(const stage of lesson.stages) {
+      const included = stage.id==='practice'?hasPractice:stage.id==='learn' && sections.has('learn');
+      if(!included) continue;
       const title = el('h3',stage.label+' · '+stage.title);
       title.id = heading.id+'-'+stage.id;
-      article.append(title,el('p',stage.intro));
-      const content = stage.id==='practice'?practice(lesson.recall):stageContent(stage);
+      article.append(title);
+      if(stage.id==='learn') article.append(el('p',stage.intro));
+      const content = stage.id==='practice'?practice(lesson.recall,sections,stage.intro):stageContent(stage);
       for(const a of content.querySelectorAll('a[href^="#"]')) {
         const route = a.getAttribute('href');
         const [id,step] = route.slice(1).split('/');
-        a.href = byId.has(id)&&step!=='play'?'#topic-'+id+(step?'-'+step:''):new URL('./'+route,location.href).href;
+        const localStage = step==='learn' && sections.has('learn') || step==='practice' && hasPractice;
+        a.href = byId.has(id) && (!step || localStage)?'#topic-'+id+(step?'-'+step:''):new URL('./'+route,location.href).href;
       }
       article.append(content);
     }
