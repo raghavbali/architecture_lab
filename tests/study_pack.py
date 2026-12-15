@@ -1,0 +1,67 @@
+"""Run with Playwright, Chromium and PyMuPDF to inspect the exported files."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+import fitz
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+with TemporaryDirectory() as temp, sync_playwright() as pw:
+    root = Path(temp)
+    (root / 'architecture_lab').symlink_to(Path('docs').resolve(), target_is_directory=True)
+    server = ThreadingHTTPServer(('127.0.0.1', 0), lambda *args: Handler(*args, directory=root))
+    Thread(target=server.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{server.server_port}/architecture_lab/'
+    browser = pw.chromium.launch()
+    context = browser.new_context(viewport={'width': 320, 'height': 820})
+    page = context.new_page()
+    page.goto(url)
+    page.get_by_role('link', name='Offline & print').click()
+    ids = page.locator('#topics input').evaluate_all('(inputs)=>inputs.map(i=>i.value)')
+    with page.expect_download() as downloaded:
+        page.click('#offline')
+    offline = root / 'travel.html'
+    downloaded.value.save_as(offline)
+    reader = context.new_page()
+    context.set_offline(True)
+    reader.goto(offline.as_uri())
+    assert reader.locator('article').count() == len(ids)
+    assert reader.locator('details,script,input,button,[id$="-play"]').count() == 0
+    assert reader.locator('a[href^="#"]').evaluate_all(
+        'links=>links.every(a=>document.getElementById(a.hash.slice(1)))')
+    assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert reader.get_by_text('How do you control cost?', exact=True).is_visible()
+    assert reader.get_by_text('Parallel', exact=True).count()
+    assert reader.get_by_text('Stacked', exact=True).count()
+    context.set_offline(False)
+    page.click('#none')
+    assert page.locator('#print').is_disabled()
+    page.check('input[value=dcn-v2]')
+    with page.expect_download() as downloaded:
+        page.click('#markdown')
+    md = downloaded.value.path().read_text()
+    assert md.count('<a id="topic-') == 3  # chapter + Learn + Practice
+    assert 'How do you control cost?' in md and 'Playground ·' not in md
+    assert '[DCNv2](<#topic-dcn-v2>)' in md and 'https://arxiv.org/' in md
+    assert '| HSTU | OneRec |' in md
+    # Exercise the print action and inspect the resulting browser PDF.
+    page.evaluate('window.print = () => window.dispatchEvent(new Event("beforeprint"))')
+    page.click('#print')
+    assert page.locator('#print-pack article').count() == 1
+    pdf = fitz.open(stream=page.pdf(format='A4'), filetype='pdf')
+    words = ' '.join(p.get_text() for p in pdf)
+    assert 'Knowledge graph' in words and 'How do you control cost?' in words
+    assert 'Playground ·' not in words and 'Download Markdown' not in words
+    links = [link for p in pdf for link in p.get_links()]
+    assert any(link.get('uri', '').startswith('https://arxiv.org/') for link in links)
+    assert any(link['kind'] in (fitz.LINK_GOTO, fitz.LINK_NAMED) for link in links)
+    browser.close()
+    server.shutdown()
+    print('Passed offline HTML, Markdown and linked PDF checks')

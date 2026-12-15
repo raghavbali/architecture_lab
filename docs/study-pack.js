@@ -1,0 +1,174 @@
+import lessons from './catalog.js';
+import {edges,tracks} from './graph.js';
+
+export const readerStyle = `
+.reader{max-width:76ch;margin:auto;padding:1.2rem;color:#172e2b;background:white;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.reader h1,.reader h2,.reader h3,.reader h4,.reader h5{font-family:Georgia,serif;line-height:1.18;margin:1.3em 0 .45em}
+.reader h1{font-size:2.2em}.reader h2{font-size:1.85em}.reader h3{font-size:1.45em}.reader h4{font-size:1.18em}
+.reader p{margin:.5em 0 1em}.reader a{color:#075e50;text-decoration:underline}
+.reader article{border-top:2px solid #679087;margin-top:2rem}.reader li{margin:.3em 0}
+.reader dd{margin:0 0 .5em 1em}.reader dt{font-weight:bold}.reader label{display:block}
+.reader table{width:100%;border-collapse:collapse;font-size:.94em}.reader td,.reader th{text-align:left;vertical-align:top;padding:.45em;border-bottom:1px solid #bbc9c5}
+.reader tr{break-inside:avoid}.reader thead{display:table-header-group}
+@page{margin:17mm}
+@media print{.reader{max-width:none;padding:0;font:10.5pt/1.4 Georgia,serif}.reader article{break-before:page;border:0;margin:0}
+.reader h1,.reader h2,.reader h3,.reader h4,.reader h5,.reader dt{break-after:avoid}.reader p,.reader li{orphans:3;widows:3}}
+`;
+
+function el(tag,content) {
+  const node = document.createElement(tag);
+  if(content) node.append(content);
+  return node;
+}
+function link(text,href) {
+  const a = el('a',text);
+  a.setAttribute('href',href);
+  return a;
+}
+function list(values) {
+  const ul = el('ul');
+  for(const value of values) ul.append(el('li',value));
+  return ul;
+}
+
+// Render into a detached tree so collecting every trace never changes a live lesson.
+function expandTrace(root) {
+  const board = root.querySelector('.board');
+  if(!board) return;
+  const variants = [...root.querySelectorAll('.models button,.switch button,.paths button,.routes button')];
+  const traces = document.createDocumentFragment();
+  function capture() {
+    for(const node of board.querySelectorAll('.network button')) {
+      if(variants.includes(node)) continue;
+      node.click();
+      const note = board.querySelector('.note').cloneNode(true);
+      note.querySelectorAll('button').forEach(button=>button.remove());
+      traces.append(note);
+    }
+  }
+  if(variants.length) {
+    for(const variant of variants) {
+      variant.click();
+      traces.append(el('h3',variant.textContent));
+      capture();
+    }
+    variants[0].click();
+  } else capture();
+  root.querySelectorAll('.models,.switch,.paths,.routes').forEach(group=>group.remove());
+  board.replaceWith(traces);
+}
+
+function stageContent(stage) {
+  const root = el('div');
+  stage.render(root);
+  if(stage.id==='learn') expandTrace(root);
+  for(const details of root.querySelectorAll('details')) {
+    const summary = details.querySelector('summary');
+    summary.replaceWith(el('h2',summary.textContent));
+    details.replaceWith(...details.childNodes);
+  }
+  for(const heading of root.querySelectorAll('h2,h3')) heading.replaceWith(el('h4',heading.textContent));
+  root.querySelectorAll('button,input,[aria-hidden=true]').forEach(node=>node.remove());
+  for(const node of root.querySelectorAll('[id],[class],[style]')) {
+    for(const key of ['id','class','style']) node.removeAttribute(key);
+  }
+  return root;
+}
+
+function practice(recall) {
+  const root = el('div');
+  root.append(el('p',recall.prompt),el('h4','Interview follow-ups'),list(recall.followups),
+    el('h4','Self-check'),list(recall.checks.map(check=>check.label)),el('h4','AI interviewer prompt'),el('p',recall.aiPrompt));
+  return root;
+}
+
+// Keep the full graph, including cross-track edges, in a partial study pack.
+function graphOverview(included) {
+  const section = el('section');
+  section.append(el('h2','Knowledge graph'),el('p','Each row explains one connection. Linked topics have a chapter in this pack.'));
+  const titles = new Map(lessons.map(lesson=>[lesson.id,lesson.title]));
+  function topic(id) {
+    return included.has(id)?link(titles.get(id),'#topic-'+id):titles.get(id);
+  }
+  for(const [name,topics] of Object.entries(tracks)) {
+    const ids = new Set(topics.map(([id])=>id));
+    const table = el('table');
+    const head = el('thead');
+    const labels = el('tr');
+    for(const text of ['Topic','Connected topic','Relationship']) labels.append(el('th',text));
+    head.append(labels);
+    const body = el('tbody');
+    for(const [a,b,why] of edges.filter(([a])=>ids.has(a))) {
+      const row = el('tr');
+      row.append(el('td',topic(a)),el('td',topic(b)),el('td',why));
+      body.append(row);
+    }
+    table.append(head,body);
+    section.append(el('h3',name),table);
+  }
+  return section;
+}
+
+export function makePack(selected) {
+  const pack = el('main');
+  pack.className = 'reader';
+  const byId = new Map(selected.map(lesson=>[lesson.id,lesson]));
+  const contents = el('h1','Architecture Lab study pack');
+  contents.id = 'contents';
+  pack.append(contents);
+  for(const [name,topics] of Object.entries(tracks)) {
+    const included = topics.filter(([id])=>byId.has(id));
+    if(included.length) pack.append(el('h2',name),list(included.map(([id])=>link(byId.get(id).title,'#topic-'+id))));
+  }
+  pack.append(graphOverview(byId));
+  for(const lesson of selected) {
+    const article = el('article');
+    const heading = el('h2',lesson.title);
+    heading.id = 'topic-'+lesson.id;
+    article.append(heading,link('Read the paper',lesson.source));
+    for(const stage of lesson.stages.filter(stage=>stage.id!=='play')) {
+      const title = el('h3',stage.label+' · '+stage.title);
+      title.id = heading.id+'-'+stage.id;
+      article.append(title,el('p',stage.intro));
+      const content = stage.id==='practice'?practice(lesson.recall):stageContent(stage);
+      for(const a of content.querySelectorAll('a[href^="#"]')) {
+        const route = a.getAttribute('href');
+        const [id,step] = route.slice(1).split('/');
+        a.href = byId.has(id)&&step!=='play'?'#topic-'+id+(step?'-'+step:''):new URL('./'+route,location.href).href;
+      }
+      article.append(content);
+    }
+    article.append(link('Back to contents','#contents'));
+    pack.append(article);
+  }
+  return pack;
+}
+
+export function markdown(pack) {
+  function write(node) {
+    if(node.nodeType===Node.TEXT_NODE) return node.textContent.replace(/\s+/g,' ').replace(/([\\*`_\[\]<>])/g,'\\$1');
+    const tag = node.localName;
+    const body = [...node.childNodes].map(write).join('');
+    if(/^h[1-6]$/.test(tag)) {
+      const anchor = node.id?'<a id="'+node.id+'"></a>\n\n':'';
+      return '\n\n'+anchor+'#'.repeat(Number(tag[1]))+' '+body.trim()+'\n\n';
+    }
+    if(tag==='a') return '['+body.trim()+'](<'+node.getAttribute('href')+'>)';
+    if(tag==='b'||tag==='strong') return '**'+body.trim()+'**';
+    if(tag==='em'||tag==='i') return body.trim()?'*'+body.trim()+'*':'';
+    if(tag==='br') return '  \n';
+    if(tag==='table') {
+      const lines = [...node.rows].map(row=>'| '+[...row.cells].map(cell=>
+        write(cell).trim().replaceAll('|','\\|')).join(' | ')+' |');
+      lines.splice(1,0,'| --- | --- | --- |');
+      return '\n\n'+lines.join('\n')+'\n\n';
+    }
+    if(tag==='ol'||tag==='ul') return '\n\n'+[...node.children].map((li,i)=>
+      (tag==='ol'?(i+1)+'. ':'- ')+write(li).trim()).join('\n')+'\n\n';
+    if(tag==='dt') return '\n\n**'+body.trim()+'** ';
+    if(tag==='dd') return ' — '+body.trim()+'\n\n';
+    if(['p','div','label','section','article','small'].includes(tag)) return '\n\n'+body.trim()+'\n\n';
+    return body;
+  }
+  return write(pack).replace(/\n[ \t]+\n/g,'\n\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
+}

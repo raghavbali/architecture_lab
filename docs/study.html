@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline &amp; print | Architecture Lab</title>
+<script src="./theme.js"></script>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./study.css">
+</head>
+<body>
+<header><div class="wrap bar"><strong>Architecture Lab</strong><a href="./#graph">Knowledge graph</a><button type="button" id="theme" aria-label="Switch theme">◐</button></div></header>
+<main class="wrap picker">
+<h1>Offline &amp; print</h1>
+<p>Choose topics for your study pack. Save the HTML file on your phone or laptop and open it before travelling. Paper links need internet access.</p>
+<div class="commands"><button id="all">Select all</button><button id="none">Clear selection</button><span id="count" role="status"></span></div>
+<div id="topics"></div>
+<div class="commands" id="exports">
+<button id="offline">Download offline HTML</button><button id="markdown">Download Markdown</button><button id="print">Print / Save PDF</button>
+</div>
+<p>For a linked PDF, choose your browser’s Save as PDF destination.</p>
+</main>
+<div id="print-pack"></div>
+<script type="module" src="./study.js"></script>
+</body></html>
