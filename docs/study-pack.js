@@ -58,9 +58,24 @@ function expandTrace(root) {
   board.replaceWith(traces);
 }
 
-function stageContent(stage) {
+// Learn renderers end with a verbal recall exercise. Keep the adjacent
+// teaching notes and expandable references when exporting without recall.
+function removeRecallExercises(root) {
+  for(const heading of root.querySelectorAll('h2')) {
+    if(heading.textContent === '5. Explain the serving trade-off') {
+      // The first paragraph teaches the trade-off; only the second is a drill.
+      heading.nextElementSibling?.nextElementSibling?.remove();
+    } else if(['Explain it to a colleague','5. Explain the decision'].includes(heading.textContent)) {
+      while(heading.nextElementSibling?.matches('p')) heading.nextElementSibling.remove();
+      heading.remove();
+    }
+  }
+}
+
+function stageContent(stage,sections) {
   const root = el('div');
   stage.render(root);
+  if(!sections.has('recall')) removeRecallExercises(root);
   if(stage.id==='learn') expandTrace(root);
   for(const details of root.querySelectorAll('details')) {
     const summary = details.querySelector('summary');
@@ -140,7 +155,7 @@ export function makePack(selected,sections = new Set(['graph','learn'])) {
       title.id = heading.id+'-'+stage.id;
       article.append(title);
       if(stage.id==='learn') article.append(el('p',stage.intro));
-      const content = stage.id==='practice'?practice(lesson.recall,sections,stage.intro):stageContent(stage);
+      const content = stage.id==='practice'?practice(lesson.recall,sections,stage.intro):stageContent(stage,sections);
       for(const a of content.querySelectorAll('a[href^="#"]')) {
         const route = a.getAttribute('href');
         const [id,step] = route.slice(1).split('/');
