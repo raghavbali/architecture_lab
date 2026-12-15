@@ -1,0 +1,16 @@
+.picker {padding-block:1.5rem 3rem}
+.picker h1 {margin-top:0}
+.commands {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:1rem 0}
+.picker button {background:var(--paper);border:1px solid var(--outline);border-radius:.5rem;padding:.45rem .8rem}
+.picker button:disabled {opacity:.55;cursor:default}
+#topics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}
+#topics fieldset {border:1px solid var(--line);border-radius:.6rem;min-width:0;background:var(--paper)}
+#topics legend {font-weight:bold}
+#topics label {display:block;padding:.25rem;cursor:pointer}
+#topics input {margin-right:.5rem}
+#print-pack {display:none}
+@media print {
+  html,body {background:white!important;color:black!important}
+  header,.picker {display:none!important}
+  #print-pack {display:block}
+}
