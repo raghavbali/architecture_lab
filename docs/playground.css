@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   background: var(--paper);
   color: var(--ink);
   overflow: hidden;
@@ -22,7 +22,7 @@
 }
 
 .toy-trace {
-  background: var(--trace);
+  background: var(--board);
 }
 
 .toy-slider {

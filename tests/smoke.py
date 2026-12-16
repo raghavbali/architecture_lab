@@ -63,6 +63,9 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         page.reload()
         assert page.get_attribute('html', 'data-theme') == 'light'
         page.click('#theme')
+        assert page.locator('#illustration svg').is_visible()
+        assert 'spice' in page.inner_text('.deck')
+        assert page.inner_text('.intro strong') == 'explicitly multiplies features'
         assert '1 / 5' in page.inner_text('.note')
         page.click('.note button')
         assert '2 / 5' in page.inner_text('.note')
@@ -75,8 +78,14 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             page.locator('#contents summary').press('Enter')
         page.locator('#contents button').nth(2).press('Enter')
         assert 'Open one cross layer' in page.inner_text('h2:focus')
+        page.wait_for_selector('#contents button:nth-child(3)[aria-current="location"]', state='attached')
         assert page.url.endswith('#dcn-v2/learn')
         assert page.locator('.network .join').count() == 0
+        if width >= 1080:
+            for index in [-1, -2]:
+                section = page.locator('#contents button').nth(index)
+                section.press('Enter')
+                assert section.get_attribute('aria-current') == 'location'
         page.click('.input')
         assert 'embeddings' in page.inner_text('.note')
         page.click('.switch button:has-text("Parallel")')
@@ -85,6 +94,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         page.check('#done')
         page.click('#next')
         page.locator('#contents').wait_for(state='hidden')
+        assert page.locator('#illustration svg').count() == 0
         page.locator('[name=spice]').press('Home')
         assert page.inner_text('[data-ranking]').startswith('1. Rice')
         page.click('text=Reset inputs')
@@ -133,6 +143,8 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             page.click('.topic a')
             page.wait_for_selector('.network')
             assert page.input_value('#library') == slug
+            if slug == 'quantization':
+                assert 'prototype 3' in page.get_attribute('#illustration svg', 'aria-label')
             assert '0 of 3' in page.inner_text('#progress')
             note = page.inner_text('.note')
             page.click('.note button')

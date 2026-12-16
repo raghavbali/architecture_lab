@@ -1,10 +1,10 @@
-.practice { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.25rem, 4vw, 2.5rem); margin-block: 2rem; line-height: 1.6; overflow-wrap: anywhere; }
+.practice { color: var(--ink); border-top: 1px solid var(--line); padding-block: 1.25rem; margin-block: 2rem; line-height: 1.6; overflow-wrap: anywhere; }
 .practice h2 { margin: .2rem 0 .75rem; font-size: clamp(1.4rem, 3vw, 1.8rem); line-height: 1.15; }
 .practice__eyebrow { color: var(--teal); font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
 .practice button { background: var(--teal); color: var(--on-fill); border: 0; border-radius: 5px; padding: .65rem .9rem; font: inherit; cursor: pointer; }
 .practice button:focus-visible, .practice a:focus-visible, .practice summary:focus-visible, .practice input:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .practice__timer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.25rem 0; }
-.practice__timer strong { font-variant-numeric: tabular-nums; font-size: 1.5rem; margin-right: .4rem; }
+.practice__timer strong { font-variant-numeric: tabular-nums; font-size: 1.5rem; font-weight: 550; margin-right: .4rem; }
 .practice a { color: var(--teal); }
 .practice details { border-top: 1px solid var(--line); padding: 1rem 0; margin-top: 1rem; }
 .practice summary { cursor: pointer; font-weight: 700; }
