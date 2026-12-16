@@ -1,5 +1,5 @@
 .practice { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1.25rem, 4vw, 2.5rem); margin-block: 2rem; line-height: 1.6; overflow-wrap: anywhere; }
-.practice h2 { margin: .2rem 0 .75rem; font-family: Georgia, serif; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; }
+.practice h2 { margin: .2rem 0 .75rem; font-size: clamp(1.4rem, 3vw, 1.8rem); line-height: 1.15; }
 .practice__eyebrow { color: var(--teal); font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
 .practice button { background: var(--teal); color: var(--on-fill); border: 0; border-radius: 5px; padding: .65rem .9rem; font: inherit; cursor: pointer; }
 .practice button:focus-visible, .practice a:focus-visible, .practice summary:focus-visible, .practice input:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
