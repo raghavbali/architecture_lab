@@ -69,6 +69,14 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         assert '1.68' in page.inner_text('.worked')
         page.click('.switch button:has-text("Stacked")')
         assert page.locator('.network .join').count() == 0
+        # Jump without changing routes or resetting the interactive trace.
+        assert page.locator('#contents').evaluate('(el) => el.open') == (width >= 1080)
+        if width < 1080:
+            page.locator('#contents summary').press('Enter')
+        page.locator('#contents button').nth(2).press('Enter')
+        assert 'Open one cross layer' in page.inner_text('h2:focus')
+        assert page.url.endswith('#dcn-v2/learn')
+        assert page.locator('.network .join').count() == 0
         page.click('.input')
         assert 'embeddings' in page.inner_text('.note')
         page.click('.switch button:has-text("Parallel")')
@@ -76,6 +84,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         check_themes()
         page.check('#done')
         page.click('#next')
+        page.locator('#contents').wait_for(state='hidden')
         page.locator('[name=spice]').press('Home')
         assert page.inner_text('[data-ranking]').startswith('1. Rice')
         page.click('text=Reset inputs')
