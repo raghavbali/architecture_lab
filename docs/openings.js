@@ -1,0 +1,30 @@
+// Standfirst and key phrase in the lesson's plain-text introduction.
+// The original intro stays usable in Markdown and print without HTML parsing.
+export const openings = {
+  bandits: ['Every recommendation changes what we can learn from the next click.', 'one action'],
+  dcn: ['Two paths through the same impression reveal different kinds of feature interactions.', 'two parallel networks'],
+  'dcn-v2': ['In this example, the same increase in spice lifts a nearby dish’s score more than a distant one’s.', 'explicitly multiplies features'],
+  deepfm: ['A single set of embeddings serves two different ways of scoring a click.', 'the same feature embeddings'],
+  'din-dien': ['The same browsing history tells a different story for each offer.', 'most relevant to an offer'],
+  dlrm: ['A dot product measures how two features fit together before the network scores the restaurant.', 'equal-width vectors'],
+  'efficient-transformers': ['Each new token brings a choice about what to remember and what to recompute.', 'cached history'],
+  embeddings: ['The company a dish keeps in past orders shapes its place in a learned space.', 'short learned vector'],
+  'feature-crosses': ['The same loyalty offer can look very different depending on which fields interact.', 'how they combine fields'],
+  'generative-indexing': ['Generating a candidate and deciding its final rank can be two separate jobs.', 'predicts identifiers'],
+  hstu: ['A second click on the same item gives the model another piece of evidence.', 'scores past events individually'],
+  'language-models': ['What a model can see shapes what it learns to predict.', 'different parts of the Transformer'],
+  'learning-to-rank': ['The cost of a mistake can depend on where it appears in the list.', 'ranking objective'],
+  'multi-task': ['The signal that predicts a click may tell us little about the eventual order.', 'which features the tasks share'],
+  'negative-sampling': ['Which items should a model learn to tell apart?', 'a small set of alternatives'],
+  onerec: ['A viewer’s history becomes the starting point for an entire sequence of recommendations.', 'ordered session of video IDs'],
+  'policy-learning': ['A reward, an estimated value and a human preference each teach a different lesson.', 'training signal'],
+  quantization: ['With four shared prototypes, two bits are enough to tell the decoder which one to use.', 'nearest learned prototype'],
+  'retrieval-models': ['A purchase, a photograph and a search term offer three different clues to a match.', 'different evidence'],
+  'sasrec-bert4rec': ['Predicting the next order and recovering a hidden order demand different views of history.', 'reconstruct hidden items'],
+  'semantic-ids': ['Each new code describes a little more of what the previous code missed.', 'remaining error'],
+  'semantic-ranking': ['A new menu item can share part of its identity with dishes customers already know.', 'reusable lookup keys'],
+  'sequence-models': ['Two shoppers can click the same items in the same order, hours or seconds apart.', 'time gaps'],
+  tiger: ['A recommender can find an item by spelling out its address in the catalog.', 'one token at a time'],
+  transformer: ['Each new word draws on the source phrase and the translation so far.', 'predict the next token'],
+  'two-tower': ['Encoding dishes ahead of time leaves less work to do when a request arrives.', 'each item separately']
+};

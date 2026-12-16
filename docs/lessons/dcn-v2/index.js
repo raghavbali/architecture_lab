@@ -78,10 +78,34 @@ function learn(root) {
   modes.forEach((b,i)=>b.onclick=()=>draw(i));
   draw(0);
 }
+// The illustrative single-layer score is linear in spice at fixed closeness.
+function illustrate(root) {
+  const x = spice => 46 + 276 * spice;
+  const y = score => 170 - score * 42;
+  const lines = [0.8, 0.2].map((distance,i) => {
+    const start = scoreDish(0,distance).score;
+    const end = scoreDish(1,distance).score;
+    return `<g fill="${i?'var(--muted)':'var(--teal)'}">
+      <path d="M${x(0)} ${y(start)}L${x(1)} ${y(end)}" fill="none" stroke="${i?'var(--muted)':'var(--teal)'}" stroke-width="2"/>
+      <circle cx="${x(1)}" cy="${y(end)}" r="3.5"/>
+      <text x="334" y="${y(end)+5}">${i?'Far':'Near'} · ${end.toFixed(1)}</text>
+    </g>`;
+  });
+  root.innerHTML = `<svg viewBox="0 0 432 216" role="img" aria-label="Toy cross-layer score versus spice from zero to one. At closeness 0.8 the score rises from 0.8 to 3.0. At closeness 0.2 it rises from 0.2 to 1.5.">
+    <g fill="var(--muted)">
+      <text x="46" y="21">Toy score</text>
+      ${[0,1,2,3].map(n=>`<path d="M46 ${y(n)}H322" stroke="var(--line)"/><text x="24" y="${y(n)+5}">${n}</text>`).join('')}
+      <text x="46" y="198">0</text><text x="322" y="198" text-anchor="end">1</text>
+      <text x="184" y="198" text-anchor="middle">Spice</text>
+    </g>
+    ${lines.join('')}
+  </svg>`;
+}
+
 export default {
   id:'dcn-v2', title:'DCNv2', source, recall,
   stages:[
-    {id:'learn',label:'Learn',title:'How DCNv2 ranks a dish',intro:'DCNv2 is a Deep & Cross Network. It combines a cross network that explicitly multiplies features with a deep neural network that learns nonlinear patterns. Together they predict how likely a user is to order each dish in our example.',render:learn},
+    {id:'learn',illustrate,label:'Learn',title:'How DCNv2 ranks a dish',intro:'DCNv2 is a Deep & Cross Network. It combines a cross network that explicitly multiplies features with a deep neural network that learns nonlinear patterns. Together they predict how likely a user is to order each dish in our example.',render:learn},
     {id:'play',label:'Playground',title:'Can you flip the ranking?',intro:'Predict what happens if you lower the spice level. Then move the sliders to see which part of the score changes fastest.',render:play},
     {id:'practice',label:'Practice',title:'Explain DCNv2 from memory',intro:'Use two minutes to explain the model and three to sketch both layouts in tldraw or on paper. Label the original input, the residual and the score.'}
   ]
