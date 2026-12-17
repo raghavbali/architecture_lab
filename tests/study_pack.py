@@ -1,6 +1,9 @@
 """Run with Playwright, Chromium and PyMuPDF to inspect the exported files."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from collections import Counter
+import os
+import re
 from tempfile import TemporaryDirectory
 from threading import Thread
 
@@ -84,6 +87,57 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     links = [link for p in pdf for link in p.get_links()]
     assert any(link.get('uri', '').startswith('https://arxiv.org/') for link in links)
     assert any(link['kind'] in (fitz.LINK_GOTO, fitz.LINK_NAMED) for link in links)
+    # Render the full curriculum with identical DOM and both print styles.
+    page.click('#all')
+    page.uncheck('input[value=checks]')
+    page.click('#print')
+    pack = page.locator('#print-pack .reader')
+    assert pack.locator('article').count() == len(ids)
+    assert pack.locator('[id$="-practice"], details, input, button').count() == 0
+    before_css = page.locator('head style').text_content()
+    legacy_css = before_css.split('@media print{')[0] + """
+@page{margin:17mm}
+@media print{.reader{max-width:none;padding:0;font:10.5pt/1.4 Georgia,serif}.reader article{break-before:page;border:0;margin:0}
+.reader h1,.reader h2,.reader h3,.reader h4,.reader h5,.reader dt{break-after:avoid}.reader p,.reader li{orphans:3;widows:3}}
+"""
+    page.emulate_media(media='print')
+    assert pack.locator('.pack-chapters').evaluate('(e)=>getComputedStyle(e).columnCount') == '2'
+    assert pack.locator('section table').first.evaluate(
+        '(e)=>e.getBoundingClientRect().width / e.closest(".reader").getBoundingClientRect().width') > .95
+    page.emulate_media(media=None)
+    compact_bytes = page.pdf(format='A4', prefer_css_page_size=True)
+    page.locator('head style').evaluate(
+        '(style, css) => style.textContent = css', legacy_css)
+    legacy_bytes = page.pdf(format='A4', prefer_css_page_size=True)
+    page.locator('head style').evaluate(
+        '(style, css) => style.textContent = css', before_css)
+    if output := os.environ.get('STUDY_PACK_PDF_DIR'):
+        output = Path(output)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'before.pdf').write_bytes(legacy_bytes)
+        (output / 'after.pdf').write_bytes(compact_bytes)
+    with fitz.open(stream=legacy_bytes, filetype='pdf') as legacy, \
+            fitz.open(stream=compact_bytes, filetype='pdf') as compact:
+        print(f'All {len(ids)} topics: {len(legacy)} legacy pages, {len(compact)} compact pages')
+        assert len(compact) < len(legacy)
+        def body_chars(document):
+            # Ignore page-margin headers and repeated table column labels;
+            # line wrapping and column order must not affect content parity.
+            text = ''.join(p.get_text(clip=fitz.Rect(0, 40, p.rect.width, p.rect.height-38))
+                           for p in document)
+            text = re.sub(r'Topic\s+Connected\s+topic\s+Relationship', '', text)
+            return Counter(re.sub(r'\s+', '', text))
+        old_chars, new_chars = body_chars(legacy), body_chars(compact)
+        assert old_chars == new_chars, (old_chars - new_chars, new_chars - old_chars)
+        for p in compact:
+            assert abs(p.rect.width - 595.28) < 2 and abs(p.rect.height - 841.89) < 2
+            assert p.get_text(clip=fitz.Rect(0, 40, p.rect.width, p.rect.height-38)).strip()
+            for word in p.get_text('words'):
+                assert word[0] >= 12*72/25.4 - 2 and word[2] <= p.rect.width - 12*72/25.4 + 2
+    page.emulate_media(media='screen')
+    page.click('#none')
+    page.check('input[value=dcn-v2]')
+    page.check('input[value=checks]')
     # Verify a practice-only pack across multiple topics, and a graph-only pack.
     page.check('input[value=deepfm]')
     for key in ['checks','learn','graph']:

@@ -17,6 +17,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.51.0
+      - run: python -m pip install playwright==1.51.0 pymupdf
       - run: python -m playwright install --with-deps chromium
       - run: python tests/smoke.py
+      - run: python tests/study_pack.py
+        env:
+          STUDY_PACK_PDF_DIR: print-pdfs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-pack-pdfs
+          path: print-pdfs/
+          if-no-files-found: ignore
