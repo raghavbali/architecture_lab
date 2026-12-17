@@ -10,9 +10,43 @@ export const readerStyle = `
 .reader dd{margin:0 0 .5em 1em}.reader dt{font-weight:bold}.reader label{display:block}
 .reader table{width:100%;border-collapse:collapse;font-size:.94em}.reader td,.reader th{text-align:left;vertical-align:top;padding:.45em;border-bottom:1px solid #bbc9c5}
 .reader tr{break-inside:avoid}.reader thead{display:table-header-group}
-@page{margin:17mm}
-@media print{.reader{max-width:none;padding:0;font:10.5pt/1.4 Georgia,serif}.reader article{break-before:page;border:0;margin:0}
-.reader h1,.reader h2,.reader h3,.reader h4,.reader h5,.reader dt{break-after:avoid}.reader p,.reader li{orphans:3;widows:3}}
+@media print{
+  @page{
+    size:A4; margin:15mm 12mm 14mm;
+    @top-left{content:"ARCHITECTURE LAB  /  STUDY PACK";font: bold 8pt Arial,sans-serif;color:#444}
+    @top-right{content:counter(page);font:9pt Arial,sans-serif;color:#444}
+  }
+  body{margin:0}
+  .reader{
+    max-width:none;padding:0;color:#171717;background:white;color-scheme:light;
+    font:10pt/1.22 Georgia,"Liberation Serif",serif;letter-spacing:normal;
+  }
+  .reader .pack-contents,.reader .pack-chapters{columns:2;column-gap:7mm}
+  .reader .pack-chapters table{column-span:all}
+  .reader h1,.reader h2,.reader h3,.reader h4,.reader h5{
+    margin:7pt 0 3pt;line-height:1.12;letter-spacing:normal;text-wrap:wrap;
+    break-after:avoid;
+  }
+  .reader h1{font-size:18pt;margin-top:0}
+  .reader h2{font-size:15pt}
+  .reader h3{font-size:12pt}
+  .reader h4,.reader h5{font-size:11pt}
+  .reader article{break-before:auto;border:0;margin:0}
+  .reader article>h2{border-top:1pt solid #555;padding-top:5pt;margin-top:9pt}
+  .reader p,.reader ul,.reader ol,.reader dl{margin:3pt 0 4pt}
+  .reader ul,.reader ol{padding-left:14pt}
+  .reader li,.reader dd{margin:0 0 2pt}
+  .reader dd{margin-left:10pt}
+  .reader p,.reader li{orphans:2;widows:2}
+  .reader dt{break-after:avoid}
+  .reader a{color:#222}
+  .reader small,.reader aside{color:#444}
+  .reader article>a{font-size:9pt;font-style:italic}
+  .reader article>a:first-of-type{display:block;break-after:avoid}
+  .reader table{font-size:9pt;table-layout:fixed;margin:3pt 0 5pt}
+  .reader td,.reader th{padding:2pt;border-color:#aaa;overflow-wrap:anywhere}
+  .reader pre{white-space:pre-wrap;overflow-wrap:anywhere}
+}
 `;
 
 function el(tag,content) {
@@ -138,11 +172,16 @@ export function makePack(selected,sections = new Set(['graph','learn'])) {
     if(sections.has('graph')) pack.append(graphOverview(new Map()));
     return pack;
   }
+  const toc = el('div');
+  toc.className = 'pack-contents';
   for(const [name,topics] of Object.entries(tracks)) {
     const included = topics.filter(([id])=>byId.has(id));
-    if(included.length) pack.append(el('h2',name),list(included.map(([id])=>link(byId.get(id).title,'#topic-'+id))));
+    if(included.length) toc.append(el('h2',name),list(included.map(([id])=>link(byId.get(id).title,'#topic-'+id))));
   }
+  pack.append(toc);
   if(sections.has('graph')) pack.append(graphOverview(byId));
+  const chapters = el('div');
+  chapters.className = 'pack-chapters';
   for(const lesson of selected) {
     const article = el('article');
     const heading = el('h2',lesson.title);
@@ -165,8 +204,9 @@ export function makePack(selected,sections = new Set(['graph','learn'])) {
       article.append(content);
     }
     article.append(link('Back to contents','#contents'));
-    pack.append(article);
+    chapters.append(article);
   }
+  pack.append(chapters);
   return pack;
 }
 

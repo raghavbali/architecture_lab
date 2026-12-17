@@ -1,6 +1,6 @@
 import lessons from './catalog.js';
 import {tracks} from './graph.js';
-import {makePack, markdown, readerStyle} from './study-pack.js?v=3';
+import {makePack, markdown, readerStyle} from './study-pack.js?v=4';
 
 const $ = selector => document.querySelector(selector);
 const style = document.createElement('style');
