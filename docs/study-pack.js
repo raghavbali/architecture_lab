@@ -28,6 +28,10 @@ export const readerStyle = `
     break-after:avoid;
   }
   .reader h1{font-size:18pt;margin-top:0}
+  /* The interactive site's #contents rail uses the same anchor ID. */
+  .reader>h1#contents{font-size:18pt;line-height:1.12;max-width:none;
+    margin:0 0 6pt;padding:0;border:0;position:static;overflow:visible}
+  .reader small:has(+h4){display:block;break-after:avoid}
   .reader h2{font-size:15pt}
   .reader h3{font-size:12pt}
   .reader h4,.reader h5{font-size:11pt}
