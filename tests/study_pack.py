@@ -94,7 +94,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     pack = page.locator('#print-pack .reader')
     assert pack.locator('article').count() == len(ids)
     assert pack.locator('[id$="-practice"], details, input, button').count() == 0
-    before_css = page.locator('head style').filter(has_text='.reader{').text_content()
+    before_css = page.locator('head style').text_content()
     legacy_css = before_css.split('@media print{')[0] + """
 @page{margin:17mm}
 @media print{.reader{max-width:none;padding:0;font:10.5pt/1.4 Georgia,serif}.reader article{break-before:page;border:0;margin:0}
@@ -106,10 +106,10 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
         '(e)=>e.getBoundingClientRect().width / e.closest(".reader").getBoundingClientRect().width') > .95
     page.emulate_media(media=None)
     compact_bytes = page.pdf(format='A4', prefer_css_page_size=True)
-    page.locator('head style').filter(has_text='.reader{').evaluate(
+    page.locator('head style').evaluate(
         '(style, css) => style.textContent = css', legacy_css)
     legacy_bytes = page.pdf(format='A4', prefer_css_page_size=True)
-    page.locator('head style').filter(has_text='.reader{').evaluate(
+    page.locator('head style').evaluate(
         '(style, css) => style.textContent = css', before_css)
     if output := os.environ.get('STUDY_PACK_PDF_DIR'):
         output = Path(output)
