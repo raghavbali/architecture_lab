@@ -134,6 +134,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert p.get_text(clip=fitz.Rect(0, 40, p.rect.width, p.rect.height-38)).strip()
             for word in p.get_text('words'):
                 assert word[0] >= 12*72/25.4 - 2 and word[2] <= p.rect.width - 12*72/25.4 + 2
+    page.emulate_media(media='screen')
     page.click('#none')
     page.check('input[value=dcn-v2]')
     page.check('input[value=checks]')
