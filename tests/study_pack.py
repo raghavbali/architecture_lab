@@ -41,6 +41,13 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     context.set_offline(True)
     reader.goto(offline.as_uri())
     assert reader.locator('article').count() == len(ids)
+    new_ids = {'llm-pretraining', 'llm-sft', 'llm-alignment', 'prompt-optimization', 'llm-evaluation'}
+    assert new_ids <= set(ids)
+    for slug in new_ids:
+        assert reader.locator(f'#topic-{slug}').count() == 1
+        assert reader.locator(f'#topic-{slug}-learn').inner_text().strip()
+    assert 'Failure taxonomy for triage' in reader.inner_text('main')
+    assert 'Work out uncertainty from pairs' in reader.inner_text('main')
     assert reader.locator('[id$="-practice"]').count() == 0
     assert reader.locator('details,script,input,button,[id$="-play"]').count() == 0
     assert reader.locator('a[href^="#"]').evaluate_all(
@@ -54,6 +61,11 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert 'Sketch an experiment with a fixed candidate budget' not in reader.inner_text('main')
     assert 'LightGCN and CLIP can each index one vector per item' in reader.inner_text('main')
     context.set_offline(False)
+    with page.expect_download() as downloaded:
+        page.click('#markdown')
+    full_md = downloaded.value.path().read_text()
+    assert all(f'topic-{slug}-learn' in full_md for slug in new_ids)
+    assert 'Failure taxonomy for triage' in full_md and 'Work out uncertainty from pairs' in full_md
     page.click('#none')
     assert page.locator('#print').is_disabled()
     page.check('input[value=dcn-v2]')
@@ -126,6 +138,12 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             text = ''.join(p.get_text(clip=fitz.Rect(0, 40, p.rect.width, p.rect.height-38))
                            for p in document)
             text = re.sub(r'Topic\s+Connected\s+topic\s+Relationship', '', text)
+            # The legacy pagination splits the evaluation taxonomy table and
+            # repeats its header; the compact PDF fits it on one page. Require
+            # at least one real header, then normalize pagination repetitions.
+            taxonomy_header = r'Observation\s+Likely\s+failure\s*/\s*next\s+test'
+            assert re.search(taxonomy_header, text)
+            text = re.sub(taxonomy_header, '', text)
             return Counter(re.sub(r'\s+', '', text))
         old_chars, new_chars = body_chars(legacy), body_chars(compact)
         assert old_chars == new_chars, (old_chars - new_chars, new_chars - old_chars)
