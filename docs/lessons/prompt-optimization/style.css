@@ -1,0 +1,4 @@
+.prompt-optimization table {width:100%;border-collapse:collapse;font-size:.9em}
+.prompt-optimization th,.prompt-optimization td {text-align:left;padding:.45rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.prompt-optimization .toy-trace {min-width:0;overflow-x:auto}
+.prompt-optimization .toy-ranking strong {color:var(--teal)}
