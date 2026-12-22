@@ -11,10 +11,15 @@
 @import './lessons/hstu/style.css';
 @import './lessons/language-models/style.css';
 @import './lessons/learning-to-rank/style.css';
+@import './lessons/llm-alignment/style.css';
+@import './lessons/llm-evaluation/style.css';
+@import './lessons/llm-pretraining/style.css';
+@import './lessons/llm-sft/style.css';
 @import './lessons/multi-task/style.css';
 @import './lessons/negative-sampling/style.css';
 @import './lessons/onerec/style.css';
 @import './lessons/policy-learning/style.css';
+@import './lessons/prompt-optimization/style.css';
 @import './lessons/quantization/style.css';
 @import './lessons/retrieval-models/style.css';
 @import './lessons/sasrec-bert4rec/style.css';

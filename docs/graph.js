@@ -26,6 +26,13 @@ export const tracks = {
     ['hstu','Can repeated events contribute independently to a user state?'],
     ['din-dien','Which past events matter for this candidate?']
   ],
+  'LLM Training & Evaluation': [
+    ['llm-pretraining','How does next-token prediction turn a corpus into a language model?'],
+    ['llm-sft','Which tokens should teach a model to follow instructions?'],
+    ['llm-alignment','How do preferences and rewards change model behavior?'],
+    ['prompt-optimization','How can we improve behavior without changing model weights?'],
+    ['llm-evaluation','How do we know a proposed change is safe to release?']
+  ],
   Retrieval: [
     ['embeddings','How do interactions give items coordinates?'],
     ['negative-sampling','How does choosing negatives change what the retriever learns?'],
@@ -36,6 +43,14 @@ export const tracks = {
   ]
 };
 export const edges = [
+  ['language-models','llm-pretraining','Extend the causal objective to data, tokens, and compute allocation.'],
+  ['llm-pretraining','llm-sft','Start from a pretrained model and learn response behavior.'],
+  ['llm-sft','llm-alignment','Compare demonstrations with preference and reward feedback.'],
+  ['llm-alignment','policy-learning','Connect post-training to policy gradients and offline preferences.'],
+  ['llm-sft','prompt-optimization','Compare weight updates with input-side interventions.'],
+  ['prompt-optimization','llm-evaluation','Use held-out evidence to select and release a prompt.'],
+  ['llm-alignment','llm-evaluation','Measure reward improvements and independent quality, safety and slice regressions.'],
+  ['retrieval-models','llm-evaluation','Diagnose retrieval failures separately from generation failures.'],
   ['dcn','dcn-v2','DCNv2 replaces a shared scalar mix with a matrix.'],
   ['deepfm','dcn-v2','Compare factorized pairs with repeated cross layers.'],
   ['dcn-v2','two-tower','Retrieve a shortlist first, then rank it with joint features.'],
