@@ -7,13 +7,13 @@ const screenStyle = `
     background:var(--paper);color-scheme:light;scroll-padding-top:var(--toolbar-height,8rem);
   }
   :root[data-theme=dark]{
-    --paper:#000;--ink:#e5e5e5;--link:#a6c8ff;--line:#555;
+    --paper:#000;--ink:#e5e5e5;--link:#a6c8ff;--line:#666;
     --muted:#b3b3b3;--accent:#777;--surface:#121212;--focus:#a6c8ff;
     color-scheme:dark;
   }
   @media(prefers-color-scheme:dark){
     :root[data-theme=auto]{
-      --paper:#000;--ink:#e5e5e5;--link:#a6c8ff;--line:#555;
+      --paper:#000;--ink:#e5e5e5;--link:#a6c8ff;--line:#666;
       --muted:#b3b3b3;--accent:#777;--surface:#121212;--focus:#a6c8ff;
       color-scheme:dark;
     }
