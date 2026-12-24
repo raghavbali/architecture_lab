@@ -26,7 +26,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     context = browser.new_context(viewport={'width': 320, 'height': 820})
     page = context.new_page()
     # A browser may still have the original unversioned exporter cached.
-    for script in ('study.js', 'study-pack.js'):
+    for script in ('study.js', 'study-pack.js', 'offline-reader.js'):
         page.route('**/' + script, lambda route: route.fulfill(
             content_type='application/javascript', body='throw Error("stale exporter")'))
     page.goto(url)
@@ -49,7 +49,63 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert 'Failure taxonomy for triage' in reader.inner_text('main')
     assert 'Work out uncertainty from pairs' in reader.inner_text('main')
     assert reader.locator('[id$="-practice"]').count() == 0
-    assert reader.locator('details,script,input,button,[id$="-play"]').count() == 0
+    assert reader.locator('main :is(details,script,input,button,[id$="-play"])').count() == 0
+    assert reader.locator('script[src], link[rel="stylesheet"]').count() == 0
+    assert reader.locator('script').count() == 1
+    assert reader.locator('.offline-tools button').count() == 4
+    # All controls run in the standalone file with no network or saved settings.
+    reader.emulate_media(color_scheme='light')
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Auto'
+    light = reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor')
+    reader.emulate_media(color_scheme='dark')
+    dark = reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor')
+    assert light != dark
+    reader.click('#offline-theme')
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Light'
+    assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == light
+    reader.click('#offline-theme')
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Dark'
+    reader.emulate_media(color_scheme='light')
+    assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == dark
+    reader.click('#offline-theme')
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Auto'
+    assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == light
+    reader.click('#offline-theme')
+    reader.click('#offline-theme')
+    reader.click('#offline-layout')
+    assert reader.locator('#offline-layout').inner_text() == 'Layout: Reading'
+    assert 'Georgia' in reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).fontFamily')
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Dark'
+    reader.click('#offline-text')
+    assert reader.locator('#offline-text').inner_text() == 'Text: Large'
+    reader.click('#offline-text')
+    assert reader.locator('#offline-text').inner_text() == 'Text: Larger'
+    assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    reader.click('#offline-toc')
+    assert reader.locator('#offline-toc').get_attribute('aria-expanded') == 'false'
+    assert not reader.locator('.pack-contents').is_visible()
+    # Printing dark/reading/large text must still use the same compact layout
+    # and include the full contents, with toolbar controls omitted.
+    reader.emulate_media(media='print')
+    assert not reader.locator('.offline-tools').is_visible()
+    assert reader.locator('.pack-contents').is_visible()
+    assert reader.locator('.pack-chapters').evaluate('(e)=>getComputedStyle(e).columnCount') == '2'
+    assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == light
+    assert abs(reader.locator('.reader').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)') - 40/3) < .02
+    with fitz.open(stream=reader.pdf(format='A4', prefer_css_page_size=True), filetype='pdf') as offline_pdf:
+        offline_words = ' '.join(p.get_text() for p in offline_pdf)
+        assert 'Knowledge graph' in offline_words and 'Failure taxonomy for triage' in offline_words
+        assert 'Theme: Dark' not in offline_words and 'Hide contents' not in offline_words
+    reader.emulate_media(media='screen')
+    reader.locator('a[href="#contents"]').first.click()
+    assert reader.locator('.pack-contents').is_visible()
+    reader.click('#offline-layout')
+    reader.click('#offline-text')
+    assert reader.locator('#offline-layout').inner_text() == 'Layout: Standard'
+    assert reader.locator('#offline-text').inner_text() == 'Text: Normal'
+    reader.reload()
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Auto'
+    assert reader.locator('#offline-layout').inner_text() == 'Layout: Standard'
     assert reader.locator('a[href^="#"]').evaluate_all(
         'links=>links.every(a=>document.getElementById(a.hash.slice(1)))')
     assert reader.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -170,6 +226,8 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert reader.locator('article').count() == 2
     assert reader.get_by_role('heading', name='AI interviewer prompt', exact=True).count() == 2
     assert reader.locator('[id$="-learn"], table').count() == 0
+    assert reader.locator('#offline-theme').inner_text() == 'Theme: Auto'
+    assert reader.locator('#offline-toc').is_visible()
     assert reader.locator('article').evaluate_all(
         'articles=>articles.every(a=>a.querySelector("p")?.textContent.trim())')
     for key in ['recall','aiPrompt']:
@@ -178,6 +236,13 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     page.click('#print')
     assert page.locator('#print-pack table').count() > 0
     assert page.locator('#print-pack article, #print-pack a[href^="#topic-"]').count() == 0
+    with page.expect_download() as downloaded:
+        page.click('#offline')
+    downloaded.value.save_as(offline)
+    reader.reload()
+    assert reader.locator('article').count() == 0
+    assert not reader.locator('#offline-toc').is_visible()
+    assert reader.locator('#offline-theme').is_visible()
     browser.close()
     server.shutdown()
     print('Passed offline HTML, Markdown and linked PDF checks')

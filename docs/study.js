@@ -1,6 +1,7 @@
 import lessons from './catalog.js';
 import {tracks} from './graph.js';
 import {makePack, markdown, readerStyle} from './study-pack.js?v=5';
+import {offlineDocument} from './offline-reader.js?v=1';
 
 const $ = selector => document.querySelector(selector);
 const style = document.createElement('style');
@@ -57,7 +58,7 @@ function download(content,extension,type) {
 }
 $('#offline').onclick = () => {
   const pack = selectedPack();
-  download('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Architecture Lab study pack</title><style>'+readerStyle+'</style>'+pack.outerHTML+'</html>','html','text/html');
+  download(offlineDocument(pack,readerStyle),'html','text/html');
 };
 $('#markdown').onclick = () => download(markdown(selectedPack()),'md','text/markdown');
 function preparePrint() {
