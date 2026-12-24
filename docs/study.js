@@ -1,7 +1,7 @@
 import lessons from './catalog.js';
 import {tracks} from './graph.js';
 import {makePack, markdown, readerStyle} from './study-pack.js?v=5';
-import {offlineDocument} from './offline-reader.js?v=1';
+import {offlineDocument} from './offline-reader.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const style = document.createElement('style');

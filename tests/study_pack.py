@@ -59,7 +59,15 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     light = reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor')
     reader.emulate_media(color_scheme='dark')
     dark = reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor')
-    assert light != dark
+    assert light == 'rgb(255, 255, 255)'
+    assert dark == 'rgb(0, 0, 0)'
+    def assert_oled():
+        for selector in ('html', 'body', '.reader', '#offline-theme'):
+            assert reader.locator(selector).evaluate('(e)=>getComputedStyle(e).backgroundColor') == dark
+        for selector in ('.offline-tools', '.reader th'):
+            assert reader.locator(selector).first.evaluate('(e)=>getComputedStyle(e).backgroundColor') == 'rgb(18, 18, 18)'
+        assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).color') == 'rgb(229, 229, 229)'
+    assert_oled()
     reader.click('#offline-theme')
     assert reader.locator('#offline-theme').inner_text() == 'Theme: Light'
     assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == light
@@ -67,6 +75,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     assert reader.locator('#offline-theme').inner_text() == 'Theme: Dark'
     reader.emulate_media(color_scheme='light')
     assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == dark
+    assert_oled()
     reader.click('#offline-theme')
     assert reader.locator('#offline-theme').inner_text() == 'Theme: Auto'
     assert reader.locator('.reader').evaluate('(e)=>getComputedStyle(e).backgroundColor') == light

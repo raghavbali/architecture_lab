@@ -4,17 +4,17 @@ const screenStyle = `
   :root{
     --paper:#fff;--ink:#172e2b;--link:#075e50;--line:#bbc9c5;
     --muted:#4b6560;--accent:#679087;--surface:#f3f6f5;--focus:#075e50;
-    color-scheme:light;scroll-padding-top:var(--toolbar-height,8rem);
+    background:var(--paper);color-scheme:light;scroll-padding-top:var(--toolbar-height,8rem);
   }
   :root[data-theme=dark]{
-    --paper:#171d1c;--ink:#e0e9e5;--link:#a0ded0;--line:#566e68;
-    --muted:#b0c5bf;--accent:#81b8a9;--surface:#222c29;--focus:#a0ded0;
+    --paper:#000;--ink:#e5e5e5;--link:#a6c8ff;--line:#555;
+    --muted:#b3b3b3;--accent:#777;--surface:#121212;--focus:#a6c8ff;
     color-scheme:dark;
   }
   @media(prefers-color-scheme:dark){
     :root[data-theme=auto]{
-      --paper:#171d1c;--ink:#e0e9e5;--link:#a0ded0;--line:#566e68;
-      --muted:#b0c5bf;--accent:#81b8a9;--surface:#222c29;--focus:#a0ded0;
+      --paper:#000;--ink:#e5e5e5;--link:#a6c8ff;--line:#555;
+      --muted:#b3b3b3;--accent:#777;--surface:#121212;--focus:#a6c8ff;
       color-scheme:dark;
     }
   }
